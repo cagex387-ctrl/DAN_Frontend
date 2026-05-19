@@ -1,0 +1,23 @@
+[
+  {
+    "id": "u1",
+    "username": "admin",
+    "password": "admin123",
+    "role": "admin",
+    "displayName": "Master Control"
+  },
+  {
+    "id": "u2",
+    "username": "gate1",
+    "password": "gate123",
+    "role": "scanner",
+    "displayName": "Main Entrance"
+  },
+  {
+    "id": "u1779191603715",
+    "username": "gate2",
+    "password": "gate123",
+    "role": "scanner",
+    "displayName": "Gate 2"
+  }
+]

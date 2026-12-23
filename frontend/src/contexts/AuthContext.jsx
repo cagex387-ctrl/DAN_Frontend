@@ -1,67 +1,62 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
+import { api, getToken, setToken } from '../lib/api';
 
-const AuthContext = createContext();
+const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const checkAuth = async () => {
-      const token = localStorage.getItem('token');
-      if (!token) {
-        setLoading(false);
-        return;
-      }
-
-      try {
-        const res = await fetch(`${import.meta.env.VITE_API_URL}/api/auth/me`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-
-        if (res.ok) {
-          const data = await res.json();
-          setUser(data.user);
-        } else {
-          localStorage.removeItem('token');
+    let alive = true;
+    (async () => {
+      if (getToken()) {
+        try {
+          const data = await api.get('/api/auth/me');
+          try { localStorage.setItem('dan_user', JSON.stringify(data.user)); } catch { /* ignore */ }
+          if (alive) setUser(data.user);
+        } catch (e) {
+          // Only drop the session when the server rejected it. With no connection, keep working from the saved profile.
+          if (e.status === 401) setToken(null);
+          else if (e.status === 0) {
+            try { const cached = JSON.parse(localStorage.getItem('dan_user') || 'null'); if (cached && alive) setUser(cached); } catch { /* ignore */ }
+          }
         }
-      } catch (error) {
-        console.error('Auth check failed:', error);
-      } finally {
-        setLoading(false);
       }
-    };
+      if (alive) setLoading(false);
+    })();
 
-    checkAuth();
+    const onExpired = () => setUser(null);
+    window.addEventListener('auth:expired', onExpired);
+    return () => { alive = false; window.removeEventListener('auth:expired', onExpired); };
   }, []);
 
-  const login = async (username, password) => {
-    const res = await fetch(`${import.meta.env.VITE_API_URL}/api/auth/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password }),
-    });
-
-    if (!res.ok) {
-      const error = await res.json();
-      throw new Error(error.error || 'Login failed');
-    }
-
-    const data = await res.json();
-    localStorage.setItem('token', data.token);
+  const login = useCallback(async (username, password) => {
+    const data = await api.post('/api/auth/login', { username, password });
+    setToken(data.token);
+    try { localStorage.setItem('dan_user', JSON.stringify(data.user)); } catch { /* ignore */ }
     setUser(data.user);
-  };
+  }, []);
 
-  const logout = () => {
-    localStorage.removeItem('token');
+  const logout = useCallback(() => {
+    setToken(null);
     setUser(null);
-  };
+  }, []);
+
+  // replace the signed-in user (after a password change the server returns the fresh profile)
+  const updateUser = useCallback((u) => {
+    try { localStorage.setItem('dan_user', JSON.stringify(u)); } catch { /* ignore */ }
+    setUser(u);
+  }, []);
+
+  const value = useMemo(() => ({ user, login, logout, loading, updateUser }), [user, login, logout, loading, updateUser]);
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, loading }}>
-      {!loading && children}
+    <AuthContext.Provider value={value}>
+      {loading ? <div className="page-loading">Loading…</div> : children}
     </AuthContext.Provider>
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => useContext(AuthContext);

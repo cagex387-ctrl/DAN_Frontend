@@ -1,308 +1,2165 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
-
+/* Performance-first styling: system fonts, flat colours, no backdrop-filter, no animated shadows.
+   Only opacity/transform are ever transitioned so everything stays on the compositor. */
 :root {
-  /* Industrial Premium Dark Theme */
-  --bg-color: #09090b; /* Very dark slate, almost black */
-  --surface-color: #18181b; /* Slightly lighter surface */
-  --surface-hover: #27272a;
-  
-  /* Electric Indigo / Neon Green Accents */
-  --primary-color: #6366f1;
-  --primary-hover: #818cf8;
-  --primary-glow: rgba(99, 102, 241, 0.4);
-  
-  --text-primary: #fafafa;
-  --text-secondary: #a1a1aa;
-  
-  --success-color: #10b981;
-  --success-glow: rgba(16, 185, 129, 0.4);
+  /* Brand - sampled from the Day & Night Events logo: cyan #02f2fd fading to sky blue #02aefa */
+  --brand-1: #02f2fd;
+  --brand-2: #02aefa;
+  --brand-gradient: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+  --on-brand: #03202b;            /* dark text on bright brand fills (white would be too faint on cyan) */
+
+  --bg: #060d14;
+  --bg-color: var(--bg);
+  --surface-color: #0c1621;
+  --surface-2: #122030;
+  --surface-hover: #1a2c40;
+  --border-color: #1b2e42;
+  --primary-color: var(--brand-2);
+  --primary-hover: #4cd2ff;
+  --primary-soft: rgba(2, 174, 250, .14);
+  /* The two places a brand tint is painted directly rather than through --primary-soft: the glow
+     behind the login card, and the hairline on an active tab or a selection banner. They are tokens
+     so a palette swap reaches them too - left as literals they stayed cyan in the club palette. */
+  --brand-glow: rgba(2, 174, 250, .22);
+  --accent-line: rgba(2, 174, 250, .4);
+  --text-primary: #f2f8fc;
+  --text-secondary: #8ea6ba;
+  --error-text: #fb7185;
+  --toast-bg: #3b0d18;
+  --toast-fg: #fecdd3;
+  --row-hover: rgba(255,255,255,.025);
+  --code-bg: #000;
+  --success-color: #22c55e;
+  --success-soft: rgba(34, 197, 94, .14);
+  --warn-color: #f59e0b;
+  --warn-soft: rgba(245, 158, 11, .14);
   --error-color: #f43f5e;
-  --error-glow: rgba(244, 63, 94, 0.4);
-  
-  --border-color: #27272a;
-  --border-radius-sm: 0.5rem;
-  --border-radius-md: 1rem;
-  --border-radius-lg: 1.5rem;
-  
-  font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+  --error-soft: rgba(244, 63, 94, .14);
+  --radius-sm: 10px;
+  --radius: 16px;
+  --border-radius-sm: var(--radius-sm);
+  --border-radius-md: var(--radius);
+  --header-h: 64px;
+  --tabbar-h: 64px;
+
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
   color-scheme: dark;
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
 body {
-  background-color: var(--bg-color);
+  background: var(--bg);
   color: var(--text-primary);
   min-height: 100vh;
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
 }
+#root { min-height: 100vh; display: flex; flex-direction: column; }
+h1, h2, h3 { font-weight: 650; letter-spacing: -.02em; }
+a { color: var(--primary-hover); text-decoration: none; }
+button { font-family: inherit; }
+.muted { color: var(--text-secondary); }
+.page-loading { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--text-secondary); min-height: 50vh; }
 
-#root {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
-/* Typography */
-h1, h2, h3, h4 { 
-  font-weight: 600; 
-  letter-spacing: -0.025em;
-}
-a { color: var(--primary-color); text-decoration: none; transition: color 0.2s; }
-a:hover { color: var(--primary-hover); }
-
-/* Buttons */
+/* ── Buttons ─────────────────────────────────────────── */
 .btn {
-  background: linear-gradient(135deg, var(--primary-color) 0%, #4f46e5 100%);
-  color: white;
-  border: none;
-  padding: 0.875rem 1.5rem;
-  border-radius: var(--border-radius-sm);
-  font-weight: 600;
-  font-family: inherit;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 14px 0 var(--primary-glow);
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  background: var(--brand-gradient); color: var(--on-brand); border: 0; padding: .65rem 1.1rem; border-radius: var(--radius-sm);
+  font-weight: 600; font-size: .95rem; cursor: pointer; transition: background-color .12s, transform .12s;
 }
-.btn:hover:not(:disabled) { 
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px 0 var(--primary-glow);
-}
-.btn:active:not(:disabled) {
-  transform: translateY(0);
-}
-.btn:disabled { 
-  opacity: 0.5; 
-  cursor: not-allowed; 
-  box-shadow: none;
-  background: var(--surface-hover);
-}
+.btn:hover:not(:disabled) { filter: brightness(1.08); }
+.btn:active:not(:disabled) { transform: scale(.98); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-secondary { background: var(--surface-2); border: 1px solid var(--border-color); color: var(--text-primary); }
+.btn-secondary:hover:not(:disabled) { background: var(--surface-hover); }
+.btn-lg { padding: .9rem 1.25rem; font-size: 1rem; }
+.btn-block { width: 100%; }
+.icon-btn { background: transparent; border: 0; color: var(--text-secondary); cursor: pointer; padding: .45rem; border-radius: 8px; display: inline-flex; align-items: center; font-size: 1rem; }
+.icon-btn:hover { background: var(--surface-hover); color: var(--text-primary); }
+.icon-btn.danger:hover { background: var(--error-soft); color: var(--error-color); }
+.spinner { width: 16px; height: 16px; border: 2px solid rgba(3,32,43,.3); border-top-color: var(--on-brand); border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 
-.btn-secondary {
-  background: transparent;
-  border: 1px solid var(--border-color);
-  color: var(--text-primary);
-  box-shadow: none;
-}
-.btn-secondary:hover:not(:disabled) { 
-  background-color: var(--surface-hover);
-  border-color: var(--text-secondary);
-  box-shadow: none;
-}
-
-/* Forms */
+/* ── Forms ───────────────────────────────────────────── */
 .input {
-  background-color: var(--surface-color);
-  border: 1px solid var(--border-color);
-  color: var(--text-primary);
-  padding: 0.875rem 1rem;
-  border-radius: var(--border-radius-sm);
-  width: 100%;
-  margin-bottom: 1.25rem;
-  font-family: inherit;
-  font-size: 1rem;
-  transition: all 0.2s ease;
+  background: var(--surface-2); border: 1px solid var(--border-color); color: var(--text-primary);
+  padding: .7rem .9rem; border-radius: var(--radius-sm); width: 100%; margin-bottom: 1rem; font: inherit; font-size: 1rem;
 }
-.input:focus {
-  outline: none;
-  border-color: var(--primary-color);
-  box-shadow: 0 0 0 3px var(--primary-glow);
-}
+.input:focus { outline: 2px solid var(--primary-color); outline-offset: 0; border-color: transparent; }
+.input.compact { padding: .5rem .7rem; margin-bottom: 0; font-size: .9rem; width: auto; flex: 1 1 150px; min-width: 0; }
+.input-group { position: relative; }
+.input-group .input { padding-right: 3rem; }
+.input-addon { position: absolute; right: .4rem; top: .3rem; background: transparent; border: 0; color: var(--text-secondary); padding: .5rem; cursor: pointer; border-radius: 8px; }
+.label { display: block; margin-bottom: .4rem; color: var(--text-secondary); font-size: .85rem; font-weight: 500; }
+.select-lg { width: 320px; max-width: 100%; margin: 0; }
+input[type="file"].input { padding: .5rem; }
 
-/* Premium Glassmorphism */
-.glass {
-  background: rgba(24, 24, 27, 0.65);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
+/* ── Surfaces ────────────────────────────────────────── */
+.card, .glass { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius); padding: 1.25rem; }
+.card-title { font-size: 1.05rem; margin-bottom: 1rem; }
+.empty { text-align: center; color: var(--text-secondary); padding: 2.5rem 1rem; }
+.alert { display: flex; gap: .5rem; align-items: center; padding: .7rem .9rem; border-radius: var(--radius-sm); margin-bottom: 1rem; font-weight: 500; font-size: .95rem; }
+.alert-error { background: var(--error-soft); color: var(--error-text); }
+.alert-ok { background: var(--success-soft); color: var(--success-color); }
+.text-gradient { color: var(--text-primary); }
 
-/* Cards */
-.card {
-  background-color: var(--surface-color);
-  border-radius: var(--border-radius-md);
-  padding: 1.75rem;
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-/* Header */
+/* ── Shell / navigation ──────────────────────────────── */
+.shell { display: flex; flex-direction: column; min-height: 100vh; }
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .app-header {
-  padding: 1rem 1.5rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  border-bottom: 1px solid rgba(255,255,255,0.05);
+  height: var(--header-h); padding: 0 1.25rem; display: flex; align-items: center; gap: 1.5rem;
+  position: sticky; top: 0; z-index: 50; background: var(--bg);
 }
+.app-header::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--brand-gradient); }
+.brand { display: flex; align-items: center; flex: none; }
+.brand-logo { height: 40px; width: auto; display: block; }
+.nav-desktop { display: flex; gap: .25rem; flex: 1; }
+.nav-link { display: inline-flex; align-items: center; gap: .45rem; padding: .5rem .85rem; border-radius: var(--radius-sm); color: var(--text-secondary); font-weight: 550; font-size: .92rem; }
+.nav-link:hover { background: var(--surface-2); color: var(--text-primary); }
+.nav-link.active { background: var(--primary-soft); color: var(--primary-hover); }
+.user-chip { display: flex; align-items: center; gap: .6rem; margin-left: auto; }
+.user-meta { display: flex; flex-direction: column; line-height: 1.15; font-size: .85rem; }
+.user-meta small { color: var(--text-secondary); text-transform: capitalize; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--primary-soft); color: var(--primary-hover); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; flex: none; }
+.tabbar { display: none; }
 
-/* Scanner Customizations */
-.scanner-container {
-  position: relative;
-  width: 100%;
-  max-width: 600px;
-  margin: 0 auto;
-  border-radius: var(--border-radius-md);
-  overflow: hidden;
-  background-color: #000;
-  box-shadow: 0 20px 40px rgba(0,0,0,0.8);
-}
+/* ── Page layout ─────────────────────────────────────── */
+.page { padding: 1.75rem 1.25rem 3rem; max-width: 1180px; margin: 0 auto; width: 100%; }
+.page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.page-title { font-size: 1.75rem; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 1.25rem; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.stat { font-size: 2.5rem; font-weight: 750; line-height: 1; font-variant-numeric: tabular-nums; }
+.toolbar { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-bottom: 1rem; }
+.pager { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; flex-wrap: wrap; gap: .5rem; }
+.pager .btn { padding: .4rem .8rem; font-size: .88rem; }
+.row-card { display: flex; align-items: center; gap: .5rem; padding: .8rem 1rem; background: var(--surface-2); border-radius: var(--radius-sm); }
 
-.scanner-overlay {
-  position: absolute;
-  top: 0; left: 0; right: 0; bottom: 0;
-  pointer-events: none;
-  z-index: 10;
-  border: 2px solid rgba(255,255,255,0.1);
-  border-radius: var(--border-radius-md);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+.tabs { display: flex; gap: .4rem; overflow-x: auto; margin-bottom: 1.25rem; padding-bottom: .25rem; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { display: inline-flex; align-items: center; gap: .45rem; background: transparent; border: 1px solid transparent; color: var(--text-secondary); padding: .5rem .95rem; border-radius: 999px; cursor: pointer; font-weight: 550; font-size: .92rem; white-space: nowrap; }
+.tab:hover { background: var(--surface-2); }
+.tab.active { background: var(--primary-soft); color: var(--primary-hover); border-color: var(--accent-line); }
 
-/* The targeting box */
-.scanner-target {
-  width: 80%;
-  height: 40%;
-  max-height: 200px;
-  border: 2px solid var(--primary-color);
-  border-radius: 12px;
-  position: relative;
-  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(99, 102, 241, 0.3);
-}
-.scanner-target::before, .scanner-target::after {
-  content: '';
-  position: absolute;
-  width: 100%; height: 2px;
-  background: var(--primary-color);
-  top: 50%; left: 0;
-  opacity: 0.5;
-  animation: scanline 3s linear infinite;
-}
+.table { width: 100%; text-align: left; border-collapse: collapse; font-size: .92rem; }
+.table th { position: sticky; top: 0; background: var(--surface-color); padding: .65rem .6rem; font-weight: 550; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--text-secondary); border-bottom: 1px solid var(--border-color); white-space: nowrap; }
+.table td { padding: .65rem .6rem; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+.table tbody tr:hover { background: var(--row-hover); }
+.badge { background: var(--primary-soft); color: var(--primary-hover); padding: .15rem .6rem; border-radius: 99px; font-size: .74rem; font-weight: 650; white-space: nowrap; }
+.bar { height: .5rem; background: var(--surface-hover); border-radius: 99px; overflow: hidden; }
+.bar > div { height: 100%; background: var(--brand-gradient); border-radius: 99px; }
+.log-detail { font-size: .8rem; background: var(--code-bg); padding: .75rem; border-radius: 8px; overflow-x: auto; color: #9ab; }
 
-@keyframes scanline {
-  0% { transform: translateY(-50px); opacity: 0; }
-  10% { opacity: 1; }
-  90% { opacity: 1; }
-  100% { transform: translateY(50px); opacity: 0; }
-}
+/* ── Login ───────────────────────────────────────────── */
+.login-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 1.25rem; background: radial-gradient(700px 360px at 50% 0%, var(--brand-glow), transparent 70%); }
+.login-card { width: 100%; max-width: 400px; background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 20px; overflow: hidden; }
+.login-body { padding: 1.5rem 1.75rem 1.9rem; }
+.login-brand { text-align: center; padding: 1.75rem 1.5rem 1.5rem; background: var(--brand-gradient); }
+.login-brand img { width: 78%; max-width: 280px; height: auto; display: block; margin: 0 auto; filter: drop-shadow(0 2px 6px rgba(0,60,110,.35)); }
+.login-brand p { color: rgba(3,32,43,.8); font-size: .9rem; font-weight: 600; margin-top: .75rem; }
 
-/* Flash Animations */
-@keyframes flash-success {
-  0% { box-shadow: inset 0 0 0 0 rgba(16, 185, 129, 0); }
-  20% { box-shadow: inset 0 0 100px 20px var(--success-glow); border-color: var(--success-color); }
-  100% { box-shadow: inset 0 0 0 0 rgba(16, 185, 129, 0); }
-}
-@keyframes flash-error {
-  0% { box-shadow: inset 0 0 0 0 rgba(244, 63, 94, 0); }
-  20% { box-shadow: inset 0 0 100px 20px var(--error-glow); border-color: var(--error-color); }
-  100% { box-shadow: inset 0 0 0 0 rgba(244, 63, 94, 0); }
-}
-.scan-success-pulse { animation: flash-success 1.5s ease-out; }
-.scan-error-pulse { animation: flash-error 1.5s ease-out; }
+/* ── Scanner ─────────────────────────────────────────── */
+.scan-page { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.scanner-bar { display: flex; gap: .6rem; align-items: center; padding: .7rem 1rem; background: var(--bg); border-bottom: 1px solid var(--border-color); }
+.scanner-bar .input { margin: 0; flex: 2; min-width: 0; }
+.scanner-bar .gate-input { flex: 1; text-align: center; }
+.scanner-event { flex: 2; display: flex; align-items: center; gap: .5rem; font-weight: 600; color: var(--primary-hover); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Wrapping, not overflowing: five payment methods at a tappable size are wider than a 320px phone,
+   and a method that has fallen off the right-hand edge is one nobody will choose. */
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.chip { display: inline-flex; align-items: center; gap: .25rem; padding: .3rem .6rem; border-radius: 99px; font-weight: 700; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.chip-ok { background: var(--success-soft); color: var(--success-color); }
+.chip-bad { background: var(--error-soft); color: var(--error-text); }
+.scanner-stage { flex: 1; position: relative; display: flex; flex-direction: column; gap: .75rem; align-items: center; justify-content: center; padding: 1rem; }
+.manual { display: flex; gap: .5rem; width: 100%; max-width: 560px; }
+.manual .input { margin: 0; flex: 1; text-transform: uppercase; }
+.manual .input::placeholder { text-transform: none; }
+.scanner-container { position: relative; width: 100%; max-width: 560px; border-radius: var(--radius); overflow: hidden; background: #000; }
+.scanner-container video { display: block; width: 100%; aspect-ratio: 4 / 3; max-height: 62vh; object-fit: cover; background: #000; }
+.scanner-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: .6rem; color: var(--text-secondary); background: #000; z-index: 5; }
+.torch { position: absolute; right: .75rem; bottom: .75rem; z-index: 12; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(0,0,0,.55); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.torch.on { background: var(--warn-color); color: #000; }
+.scanner-overlay { position: absolute; inset: 0; pointer-events: none; display: flex; align-items: center; justify-content: center; }
+.scanner-target { width: 80%; height: 45%; border: 2px solid var(--brand-1); border-radius: 14px; }
+/* QR is square. The wide guide above suits the 1D ticket barcodes at the gate; aiming it at a card's
+   QR makes people back off until the whole wide frame is filled, which is further than it needs. */
+.scanner-target.square { width: auto; height: 62%; aspect-ratio: 1; }
 
-/* Bottom Sheet Notification */
-.bottom-sheet {
-  position: absolute;
-  bottom: 2rem;
-  left: 50%;
-  transform: translateX(-50%) translateY(100px);
-  opacity: 0;
-  padding: 1.25rem 2rem;
-  border-radius: 100px;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  z-index: 100;
-  white-space: nowrap;
+.result {
+  position: absolute; inset: 1rem; max-width: 560px; margin: auto; z-index: 30; height: fit-content; min-height: 55%;
+  border-radius: var(--radius); padding: 1.5rem; text-align: center; color: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35rem;
+  animation: pop .14s ease-out;
 }
-.bottom-sheet.show {
-  transform: translateX(-50%) translateY(0);
-  opacity: 1;
-}
-.bottom-sheet.success {
-  background: rgba(16, 185, 129, 0.9);
-  border: 1px solid var(--success-color);
-  color: white;
-}
-.bottom-sheet.error {
-  background: rgba(244, 63, 94, 0.9);
-  border: 1px solid var(--error-color);
-  color: white;
-}
+@keyframes pop { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+.result-success { background: #15803d; }
+.result-duplicate { background: #b45309; }
+.result-wrongday { background: #6d28d9; }
+.result-void { background: #7f1d1d; }
+.result-invalid, .result-error { background: #be123c; }
+.result-icon { width: 76px; height: 76px; border-radius: 50%; background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; margin-bottom: .5rem; }
+.result-title { font-size: 1.5rem; font-weight: 750; }
+.result-name { font-size: 1.35rem; font-weight: 600; }
+.result-meta { opacity: .9; font-size: .95rem; }
 
-/* Utilities */
-.text-gradient {
-  background: linear-gradient(135deg, #a5b4fc 0%, #818cf8 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
+/* ── Dashboard ───────────────────────────────────────── */
+.live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--success-color); margin-right: .5rem; }
+.dash-top { display: grid; grid-template-columns: 220px 1fr; gap: 1rem; margin-bottom: 1rem; }
+.ring-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; }
+.ring { width: 150px; height: 150px; transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: var(--surface-hover); stroke-width: 10; }
+.ring-fg { fill: none; stroke: url(#ringGrad); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset .5s ease; }
+.ring-text { transform: rotate(90deg); transform-origin: 64px 64px; fill: var(--text-primary); font-size: 26px; font-weight: 750; text-anchor: middle; dominant-baseline: central; }
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.kpi { display: flex; flex-direction: column; gap: .5rem; justify-content: center; color: var(--text-secondary); }
+.kpi-label { font-size: .82rem; text-transform: uppercase; letter-spacing: .05em; }
+.kpi .stat { color: var(--text-primary); }
+.kpi-ok svg { color: var(--success-color); }
+.kpi-warn svg { color: var(--warn-color); }
+.feed { list-style: none; }
+.feed li { display: flex; align-items: center; gap: .75rem; padding: .7rem 0; border-bottom: 1px solid var(--border-color); }
+.feed li:last-child { border-bottom: 0; }
+.feed-main { display: flex; flex-direction: column; flex: 1; min-width: 0; line-height: 1.25; }
+.feed-main small { color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.feed time { font-variant-numeric: tabular-nums; font-size: .85rem; }
 
-/* Mobile Optimizations */
+/* ── Mobile: bottom tab bar (thumb-reachable at the gate) ─ */
 @media (max-width: 768px) {
-  body {
-    font-size: 14px;
+  :root { --header-h: 56px; }
+  .brand-logo { height: 34px; }
+  .nav-desktop, .user-meta { display: none; }
+  .app-header { padding: 0 1rem; }
+  .tabbar {
+    display: flex; position: fixed; bottom: 0; left: 0; right: 0; z-index: 60; height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom); background: var(--surface-color); border-top: 1px solid var(--border-color);
   }
-  
-  .app-header {
-    padding: 0.75rem 1rem;
-    flex-direction: column;
-    gap: 0.75rem;
-    align-items: flex-start;
-  }
-  
-  .app-header nav {
-    width: 100%;
-    justify-content: flex-start;
-    gap: 0.75rem;
-  }
-  
-  .card {
-    padding: 1.25rem;
-  }
-  
-  .input {
-    padding: 0.75rem;
-    font-size: 0.9rem;
-  }
-  
-  .btn {
-    padding: 0.75rem 1rem;
-    font-size: 0.9rem;
-  }
-  
-  h1 { font-size: 2rem !important; }
-  h2 { font-size: 1.5rem !important; }
-  
-  /* Prevent bottom sheet from overflowing off screen horizontally */
-  .bottom-sheet {
-    width: 90%;
-    padding: 1rem;
-    white-space: normal;
-    text-align: center;
-    flex-direction: column;
-    gap: 0.5rem;
-    bottom: 1rem;
-  }
-  
-  /* Fix the scanner control bar */
-  .glass[style*="padding: 1rem"] {
-    flex-direction: column;
-  }
-  
-  /* Improve Dashboard top bar wrapping */
-  .text-gradient + p {
-    margin-bottom: 1rem;
-  }
+  .tabbar-link { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--text-secondary); font-size: .7rem; font-weight: 600; }
+  .tabbar-link.active { color: var(--primary-hover); }
+  .main { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); }
+  .scan-page { min-height: calc(100dvh - var(--header-h) - var(--tabbar-h)); }
+  .scanner-bar { flex-wrap: wrap; }
+  .scanner-bar .input, .scanner-event { flex: 1 1 100%; }
+  .scanner-bar .gate-input { flex: 1; }
+  .scanner-stage { padding: .75rem; }
+  .page { padding: 1.1rem .9rem 2rem; }
+  .page-title { font-size: 1.45rem; }
+  .card, .glass { padding: 1rem; }
+  .dash-top { grid-template-columns: 1fr; }
+  .kpis { grid-template-columns: 1fr; }
+  .kpi { flex-direction: row; align-items: center; }
+  .kpi .stat { margin-left: auto; font-size: 2rem; }
+  .table { font-size: .85rem; }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ── Event branding ──────────────────────────────────── */
+.event-logo { border-radius: 14px; object-fit: cover; flex: none; background: var(--surface-2); }
+.event-logo-fallback { display: inline-flex; align-items: center; justify-content: center; color: #fff; }
+.event-banner { display: flex; align-items: center; gap: .9rem; padding: .75rem 1rem; background: var(--surface-color); border-bottom: 1px solid var(--border-color); }
+.event-info { min-width: 0; }
+.event-name { font-weight: 700; font-size: 1.1rem; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.event-sub { display: flex; flex-wrap: wrap; gap: .25rem .9rem; color: var(--text-secondary); font-size: .85rem; margin-top: .15rem; }
+.event-sub span { display: inline-flex; align-items: center; gap: .3rem; }
+.brand-event { display: flex; align-items: center; gap: .6rem; min-width: 0; }
+.brand-event b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 40vw; }
+/* A chip you press, as opposed to `.chip`, which only displays: the seat filters on the floor, the
+   quick top-up amounts, and "Taken as" at the till.
+
+   It was written as a MODIFIER of `.chip` - it sets colours and nothing else - and every club call
+   site uses it on its own, so it had no padding, no radius and no box: five flat tinted words in a
+   row. Worse, `.chip-btn.on` had no rule anywhere in this file, so the chosen payment method looked
+   exactly like the other four. Somebody taking cash at a till could not see whether the money they
+   were recording was going down as cash or as UPI. The shape is spelled out here rather than left
+   to `.chip`, so the class carries its own appearance wherever it is used. */
+.chip-btn {
+  display: inline-flex; align-items: center; gap: .25rem;
+  padding: .35rem .7rem; border: 1px solid var(--border-color); border-radius: 99px;
+  font-size: .85rem; font-weight: 600; font-variant-numeric: tabular-nums;
+  cursor: pointer; background: var(--surface-2); color: var(--text-secondary);
+}
+.chip-btn:hover { background: var(--surface-hover); color: var(--text-primary); }
+.chip-btn:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+/* The chosen one. Three signals at once - fill, text colour and a border - because this is read at
+   a glance in a dark room, and one of them alone is not enough there. */
+.chip-btn.on { background: var(--primary-soft); color: var(--primary-hover); border-color: var(--primary-color); font-weight: 750; }
+.chip-btn.muted-chip { background: var(--surface-2); color: var(--text-secondary); }
+.logo-edit { display: flex; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+.logo-edit .btn { padding: .45rem .8rem; font-size: .85rem; }
+.event-row { display: flex; align-items: center; gap: .7rem; }
+.event-row small { display: block; color: var(--text-secondary); }
+
+/* ── Event form: days + ticket types ─────────────────── */
+.fieldset { border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: .9rem 1rem 1rem; margin-bottom: 1rem; min-width: 0; }
+.fieldset legend { padding: 0 .4rem; font-weight: 650; font-size: .9rem; color: var(--primary-hover); }
+.day-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .25rem; }
+.day-chip { display: inline-flex; align-items: center; gap: .3rem; background: var(--primary-soft); color: var(--primary-hover); padding: .25rem .35rem .25rem .7rem; border-radius: 99px; font-size: .85rem; font-weight: 600; }
+.day-chip button { background: transparent; border: 0; color: inherit; cursor: pointer; display: inline-flex; padding: .15rem; border-radius: 50%; }
+.day-chip button:hover { background: rgba(255,255,255,.12); }
+.types-grid { display: flex; flex-direction: column; gap: .6rem; }
+.type-row { display: grid; grid-template-columns: minmax(110px, 1.2fr) 86px minmax(150px, 1.4fr) minmax(160px, 2fr) auto; gap: .5rem; align-items: center; }
+.type-row .input.compact { width: 100%; flex: none; }
+.type-people { display: flex; flex-direction: column; font-size: .7rem; color: var(--text-secondary); gap: 2px; }
+@media (max-width: 900px) { .type-row { grid-template-columns: 1fr 86px auto; } .type-row select, .type-row .type-perks { grid-column: 1 / -1; } }
+.perk-note { font-size: .78rem; color: var(--text-secondary); }
+
+.result-people { display: flex; align-items: center; gap: .5rem; font-size: 1.6rem; font-weight: 800; background: rgba(255,255,255,.2); padding: .35rem 1rem; border-radius: 99px; margin: .25rem 0; }
+.stat small { font-size: 1.1rem; font-weight: 600; color: var(--text-secondary); }
+
+.sample-box { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; background: var(--surface-2); border: 1px dashed var(--border-color); border-radius: var(--radius-sm); padding: .75rem .9rem; margin-bottom: 1rem; }
+
+/* ── Modal (install help) ────────────────────────────── */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 200; display: flex; align-items: flex-end; justify-content: center; padding: 1rem; }
+.modal { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 20px; padding: 1.25rem 1.4rem 1.5rem; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; }
+@media (min-width: 600px) { .modal-backdrop { align-items: center; } }
+.modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: .75rem; }
+.void-note { margin-top: .25rem; font-size: .82rem; max-width: 260px; overflow-wrap: anywhere; }
+.role-picks { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .75rem; }
+.role-picks.small { margin: .35rem 0 .5rem; }
+.role-pick { display: inline-flex; align-items: center; gap: .4rem; padding: .4rem .75rem; border-radius: 99px; border: 1px solid var(--border-color); font-size: .85rem; cursor: pointer; user-select: none; }
+.role-picks.small .role-pick { padding: .2rem .6rem; font-size: .78rem; }
+.role-pick.on { background: var(--primary-soft); border-color: var(--primary-color); color: var(--primary-hover); font-weight: 650; }
+.role-pick input { accent-color: var(--primary-color); }
+.wa-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .6rem; align-items: center; margin-bottom: 1rem; }
+.wa-total { font-weight: 650; }
+.wa-modal { max-width: 520px; }
+.wa-preview { display: block; width: 100%; max-height: 62vh; object-fit: contain; border-radius: 12px; background: #eee; }
+.wa-actions { display: flex; gap: .6rem; flex-wrap: wrap; }
+.wa-actions .btn { flex: 1 1 160px; justify-content: center; }
+@media (max-width: 600px) { .wa-modal { border-bottom-left-radius: 0; border-bottom-right-radius: 0; } .wa-actions .btn { min-height: 48px; } }
+.install-steps { padding-left: 1.2rem; display: flex; flex-direction: column; gap: .6rem; }
+
+/* ── Offline sync status ─────────────────────────────── */
+.sync-pill { display: inline-flex; align-items: center; gap: .35rem; border: 0; cursor: pointer; padding: .3rem .65rem; border-radius: 99px; font-size: .8rem; font-weight: 700; white-space: nowrap; }
+.sync-ok { background: var(--success-soft); color: var(--success-color); }
+.sync-warn { background: var(--warn-soft); color: var(--warn-color); }
+.sync-off { background: var(--surface-2); color: var(--text-secondary); }
+.spin { animation: spin 1s linear infinite; }
+.alert-warn { background: var(--warn-soft); color: var(--warn-color); }
+.result-tag { display: inline-flex; align-items: center; gap: .35rem; background: rgba(0,0,0,.25); padding: .2rem .7rem; border-radius: 99px; font-size: .8rem; font-weight: 700; }
+
+/* ── Flagged tickets (admin) ─────────────────────────── */
+.nav-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: var(--error-color); color: #fff; font-size: .7rem; font-weight: 800; margin-left: .35rem; }
+.tabbar-link { position: relative; }
+.tab-badge { position: absolute; top: 6px; left: calc(50% + 6px); margin: 0; }
+.badge-danger { background: var(--error-soft); color: var(--error-text); }
+.conflict-card { background: rgba(244,63,94,.1); border: 1px solid rgba(244,63,94,.45); border-radius: var(--radius); padding: 1rem 1.1rem; margin-bottom: 1.25rem; }
+.conflict-head { display: flex; gap: .75rem; align-items: center; color: var(--error-text); }
+.conflict-head b { color: var(--text-primary); font-size: 1.05rem; }
+.conflict-sub { color: var(--text-secondary); font-size: .85rem; }
+.conflict-list { list-style: none; margin-top: .8rem; display: flex; flex-direction: column; gap: .6rem; }
+.conflict-list li { display: flex; gap: .75rem; align-items: center; justify-content: space-between; background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: .75rem .9rem; flex-wrap: wrap; }
+.conflict-main { flex: 1 1 320px; min-width: 0; }
+.conflict-title { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.conflict-detail { color: var(--text-secondary); font-size: .88rem; margin-top: .3rem; }
+.conflict-detail b { color: var(--text-primary); }
+.toast { position: fixed; top: calc(var(--header-h) + .6rem); right: 1rem; left: 1rem; max-width: 460px; margin-left: auto; z-index: 300; display: flex; align-items: center; gap: .7rem; background: var(--toast-bg); border: 1px solid var(--error-color); color: var(--toast-fg); border-radius: var(--radius-sm); padding: .75rem .9rem; box-shadow: 0 10px 30px rgba(0,0,0,.5); animation: pop .15s ease-out; }
+.toast-text { display: flex; flex-direction: column; flex: 1; min-width: 0; font-size: .85rem; }
+.toast-text b { color: #fff; }
+.toast .btn { padding: .35rem .7rem; font-size: .85rem; }
+
+/* ── TV board ────────────────────────────────────────── */
+.tv { min-height: 100vh; padding: 1.5rem clamp(1rem, 3vw, 3rem) 2rem; display: flex; flex-direction: column; gap: 1.25rem; background: var(--bg); }
+.tv-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.tv-event { display: flex; align-items: center; gap: 1rem; }
+.tv-title { font-size: clamp(1.6rem, 3.2vw, 3rem); font-weight: 800; line-height: 1.1; }
+.tv-right { display: flex; align-items: center; gap: 1rem; }
+.tv-clock { font-size: clamp(1.4rem, 2.6vw, 2.4rem); font-weight: 700; font-variant-numeric: tabular-nums; }
+.tv-grid { display: grid; grid-template-columns: minmax(180px, 260px) repeat(3, 1fr); gap: 1.25rem; }
+.tv-ring { display: flex; align-items: center; justify-content: center; }
+.tv-ring .ring { width: clamp(150px, 16vw, 240px); height: auto; aspect-ratio: 1; }
+.tv-kpi { display: flex; flex-direction: column; justify-content: center; gap: .5rem; }
+.tv-label { color: var(--text-secondary); font-size: clamp(.9rem, 1.4vw, 1.3rem); text-transform: uppercase; letter-spacing: .06em; }
+.tv-number { font-size: clamp(3rem, 8vw, 7.5rem); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.tv-number small { font-size: .35em; color: var(--text-secondary); font-weight: 600; }
+.tv-feed li { font-size: clamp(1rem, 1.7vw, 1.6rem); padding: .8rem 0; }
+.tv-feed .avatar { width: 2.4em; height: 2.4em; }
+@media (max-width: 900px) { .tv-grid { grid-template-columns: 1fr 1fr; } .tv-ring { grid-column: 1 / -1; } }
+
+/* ── Printing (reports → Save as PDF) ────────────────── */
+.print-only { display: none; }
+@media print {
+  :root { --bg: #fff; --surface-color: #fff; --surface-2: #f4f4f5; --border-color: #d4d4d8; --text-primary: #111; --text-secondary: #52525b; }
+  body { background: #fff; color: #111; }
+  .app-header, .tabbar, .tabs, .toolbar, .toast, .conflict-card, .btn, .icon-btn, .page-title { display: none !important; }
+  .print-only { display: block; margin-bottom: 1rem; }
+  .page { max-width: none; padding: 0; }
+  .card, .glass { background: #fff; border: 1px solid #d4d4d8; box-shadow: none; break-inside: avoid; }
+  .bar { background: #e4e4e7; }
+  .bar > div { background: #0284c7 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .grid-2 { grid-template-columns: 1fr 1fr; }
+}
+
+/* ── Light / high-contrast theme (outdoor gates in daylight) ─────────────── */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5f8fb;
+  --surface-color: #ffffff;
+  --surface-2: #eaf0f6;
+  --surface-hover: #dde7f0;
+  --border-color: #b9c7d6;
+  --primary-color: #0284c7;
+  --primary-hover: #0369a1;
+  --primary-soft: rgba(2, 132, 199, .12);
+  --text-primary: #0b1722;
+  --text-secondary: #3f5366;
+  --success-color: #15803d;
+  --success-soft: rgba(21, 128, 61, .12);
+  --warn-color: #b45309;
+  --warn-soft: rgba(180, 83, 9, .13);
+  --error-color: #be123c;
+  --error-soft: rgba(190, 18, 60, .1);
+  --error-text: #be123c;
+  --toast-bg: #fff1f2;
+  --toast-fg: #881337;
+  --row-hover: rgba(2, 132, 199, .06);
+  --code-bg: #0b1722;
+  --brand-glow: rgba(2, 174, 250, .25);
+  --accent-line: rgba(2, 132, 199, .45);
+}
+/* The wordmark is white lettering: give it its brand-gradient plate on light backgrounds */
+:root[data-theme="light"] .brand-logo { background: var(--brand-gradient); padding: 5px 12px; border-radius: 10px; box-sizing: content-box; }
+:root[data-theme="light"] .card, :root[data-theme="light"] .glass { box-shadow: 0 1px 2px rgba(11,23,34,.08); }
+:root[data-theme="light"] .btn-secondary { background: var(--surface-color); }
+:root[data-theme="light"] .input { background: #fff; }
+:root[data-theme="light"] .scanner-bar .input { background: #fff; }
+:root[data-theme="light"] .tab.active, :root[data-theme="light"] .nav-link.active { color: var(--primary-hover); }
+:root[data-theme="light"] .badge { color: var(--primary-hover); }
+:root[data-theme="light"] .toast .btn { background: #fff; }
+.login-theme { position: absolute; top: .75rem; right: .75rem; }
+.login-wrap { position: relative; }
+
+/* ── Multi-select + bulk actions (Barcodes) ──────────── */
+.check { width: 18px; height: 18px; accent-color: var(--primary-color); cursor: pointer; vertical-align: middle; }
+.row-selected td { background: var(--primary-soft); }
+.select-banner { background: var(--primary-soft); border: 1px solid var(--accent-line); color: var(--text-primary); padding: .55rem .9rem; border-radius: var(--radius-sm); margin-bottom: .75rem; font-size: .9rem; }
+.link-btn { background: none; border: 0; color: var(--primary-hover); font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; padding: 0 .2rem; }
+
+/* A heading you can fold away. The arrow is the state - it points right when shut and down when
+   open - so the card says which it is without needing a second word for it. `font: inherit` keeps
+   the heading's own type: this is a heading that happens to be pressable, not a button wearing a
+   heading's clothes. */
+.disclosure { display: inline-flex; align-items: center; gap: .4rem; background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+.disclosure svg { flex: none; transition: transform .15s; }
+.disclosure[aria-expanded="true"] svg { transform: rotate(90deg); }
+.disclosure:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 3px; border-radius: 4px; }
+.paste-box { background: var(--surface-2); border: 1px dashed var(--border-color); border-radius: var(--radius-sm); padding: .9rem; margin-bottom: 1rem; }
+.paste-box .input { margin-bottom: .6rem; }
+.bulkbar {
+  position: sticky; bottom: .75rem; z-index: 40; margin-top: 1rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center;
+  background: var(--surface-2); border: 1px solid var(--primary-color); border-radius: var(--radius); padding: .6rem .8rem; box-shadow: 0 8px 28px rgba(0,0,0,.4);
+}
+.bulk-count { margin-right: .4rem; }
+.bulkbar .btn { padding: .4rem .75rem; font-size: .85rem; }
+.bulk-type { display: inline-flex; gap: .4rem; align-items: center; }
+.bulk-type .input.compact { flex: none; width: auto; }
+.danger-btn { color: var(--error-text); border-color: rgba(244,63,94,.5); }
+@media (max-width: 768px) { .bulkbar { bottom: calc(var(--tabbar-h) + .75rem); } }
+
+.prefix-chips { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-bottom: 1rem; }
+.prefix-chip { background: var(--surface-2); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 99px; padding: .25rem .7rem; font: inherit; font-size: .82rem; cursor: pointer; font-variant-numeric: tabular-nums; }
+.prefix-chip b { font-family: monospace; letter-spacing: .03em; }
+.prefix-chip small { color: var(--text-secondary); }
+.prefix-chip:hover { border-color: var(--primary-color); }
+.prefix-chip.active { background: var(--primary-soft); border-color: var(--primary-color); color: var(--primary-hover); }
+
+/* ── In-app dialogs (confirm / prompt): bottom sheet on phones, centred card on larger screens ─────── */
+.btn-danger { background: var(--error-color); color: #fff; }
+.btn-danger:hover:not(:disabled) { filter: brightness(1.1); }
+.sheet-backdrop { position: fixed; inset: 0; z-index: 400; background: rgba(0,0,0,.6); display: flex; align-items: flex-end; justify-content: center; animation: fade-in .15s ease-out; }
+.sheet {
+  /* min-width:0 or the `width:100%` above is a lie. A flex item's automatic minimum size is its
+     min-content width, so on a narrow phone the sheet refuses to shrink past what its widest row
+     needs and overflows the backdrop instead - the right-hand balance figures and the end of the
+     warning simply fall off the screen. Seen at 360px and below, which is iPhone SE and a lot of
+     Android. Anything inside that genuinely cannot fit handles its own overflow (`.tabs` scrolls). */
+  min-width: 0;
+  width: 100%; max-width: 520px; background: var(--surface-color); border: 1px solid var(--border-color); border-bottom: 0;
+  border-radius: 22px 22px 0 0; padding: .5rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom)); max-height: 92vh; overflow-y: auto;
+  animation: sheet-up .2s cubic-bezier(.2,.8,.2,1);
+}
+.sheet-grab { width: 44px; height: 5px; border-radius: 99px; background: var(--border-color); margin: .35rem auto .9rem; }
+.sheet-head { display: flex; align-items: center; gap: .6rem; margin-bottom: .5rem; }
+.sheet-head h2 { font-size: 1.2rem; line-height: 1.25; }
+.sheet-icon { color: var(--error-color); display: inline-flex; }
+.sheet-message { color: var(--text-secondary); white-space: pre-line; margin-bottom: 1rem; line-height: 1.5; }
+.sheet-form { margin-bottom: 1rem; }
+/* A bare <label> is inline, so whether it sits above its field or beside it depended on whether the
+   two happened to fit on one line. "The venue's timezone" (a 280px select) wrapped and looked
+   right; "A new night starts at" (a 180px select) fitted, and the select landed against the end of
+   the label with no gap and no alignment. Same form, same markup, two different layouts decided by
+   the width of a word. `:not(.role-pick)` leaves the checkbox pills alone - those ARE meant to sit
+   inline around their box. */
+/* The `> .fs-plain >` arm is not decoration: the settings form wraps its body in a fieldset so a
+   viewer can read every rule without being able to type into it, and that fieldset breaks the
+   direct-child match - putting every label back inline, which is the exact layout this rule exists
+   to prevent. */
+.sheet-form > label:not(.role-pick),
+.sheet-form > .fs-plain > label:not(.role-pick) { display: block; margin-bottom: .3rem; color: var(--text-secondary); font-size: .85rem; font-weight: 500; }
+.sheet-form .input { margin-bottom: .75rem; font-size: 1rem; }
+/* A row of chips is a control like any other and needs the same gap under it as an input. */
+.sheet-form .chips { margin-bottom: .75rem; }
+.sheet-actions { display: flex; flex-direction: column-reverse; gap: .6rem; }
+.sheet-actions .btn { min-height: 50px; font-size: 1rem; width: 100%; }
+@media (min-width: 600px) {
+  .sheet-backdrop { align-items: center; padding: 1rem; }
+  .sheet { border: 1px solid var(--border-color); border-radius: 20px; padding-bottom: 1.25rem; animation-name: pop; }
+  .sheet-grab { display: none; }
+  .sheet-actions { flex-direction: row; justify-content: flex-end; }
+  .sheet-actions .btn { width: auto; min-width: 120px; min-height: 44px; }
+}
+@keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ── loading, errors, toasts, status bars ───────────────────────────────── */
+.skeleton { display: inline-block; height: .9em; border-radius: 6px; background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-hover) 50%, var(--surface-2) 75%); background-size: 200% 100%; animation: shimmer 1.3s infinite linear; vertical-align: middle; }
+.skeleton.block { display: block; height: 1rem; margin-bottom: .7rem; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+.load-error { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.load-error .btn { padding: .35rem .8rem; font-size: .85rem; }
+.event-single { font-weight: 650; padding: .4rem 0; }
+.toasts { position: fixed; z-index: 350; left: 1rem; right: 1rem; bottom: calc(var(--tabbar-h, 0px) + 1rem + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: .5rem; align-items: flex-end; pointer-events: none; }
+.toast-msg { pointer-events: auto; display: flex; align-items: center; gap: .6rem; max-width: 480px; width: 100%; padding: .65rem .8rem; border-radius: var(--radius-sm); background: var(--toast-bg); color: var(--toast-fg); border: 1px solid var(--border-color); box-shadow: 0 10px 30px rgba(0,0,0,.35); animation: pop .15s ease-out; font-size: .9rem; }
+.toast-msg.ok { border-color: var(--success-color); }
+.toast-msg.err { border-color: var(--error-color); }
+.toast-msg span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.status-bar { display: flex; align-items: center; gap: .6rem; padding: .5rem 1rem; font-size: .85rem; position: sticky; top: 0; z-index: 120; }
+.status-bar.offline { background: #7c2d12; color: #ffedd5; }
+.status-bar.offline.failed { background: #991b1b; color: #fff; font-weight: 600; }
+.status-bar.online { background: #14532d; color: #dcfce7; }
+.status-bar.update { background: var(--primary-soft); color: var(--text-primary); border-bottom: 1px solid var(--primary-color); }
+.status-bar span { flex: 1; }
+.status-bar .btn { padding: .3rem .8rem; font-size: .82rem; }
+
+/* ── keyboard focus is always visible ───────────────────────────────────── */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid var(--primary-color); outline-offset: 2px; }
+.tab:focus-visible, .nav-link:focus-visible { outline-offset: -2px; }
+tr[role="button"] { cursor: pointer; }
+
+/* ── touch: 44 px minimum targets on phones and tablets ─────────────────── */
+@media (pointer: coarse) {
+  .icon-btn { min-width: 44px; min-height: 44px; justify-content: center; }
+  .tab { min-height: 44px; }
+  .input.compact, .input { min-height: 44px; }
+  .check { width: 24px; height: 24px; }
+  .btn { min-height: 44px; }
+  .pager .btn, .bulkbar .btn { min-height: 44px; }
+  /* Chips are buttons too. Unstyled they were 17px tall - a third of a thumb - and they are what
+     the till presses for every single top-up. */
+  .chip-btn { min-height: 44px; padding: .35rem .85rem; }
+  /* A tick box inside its own <label> is tapped by the label, which is already big enough; this is
+     so the box can be SEEN on a phone, not so it can be hit. */
+  .role-pick input[type="checkbox"], .or-pick input[type="checkbox"] { width: 20px; height: 20px; }
+  /* A night in the list is a plain button with no padding of its own. */
+  .club-list .cl-name { min-height: 44px; display: flex; flex-direction: column; justify-content: center; }
+  /* Underlined text that is really a button: "Cancel" on the order composer, "Something not on the
+     menu", "Refresh". 23px tall, and two of those three are the way out of a half-built round. */
+  .link-btn { min-height: 44px; display: inline-flex; align-items: center; gap: .25rem; }
+  /* A role pill. The <label> is the target, so this is the one that has to grow, not its box. */
+  .role-pick { min-height: 44px; }
+  /* The fold-away heading: on a phone it is the only way to open the card, so it is the last thing
+     that should be hard to hit. */
+  .disclosure { min-height: 44px; }
+  /* `.btn.compact` sets `min-height: 0` to stay small inside a dense desk-sized table row. On a
+     phone that same table is already a stack of cards with room to spare, and "Assign card" is how
+     a card gets registered to a table in the first place. Scoped through `.row-actions` to outrank
+     that rule, which is declared later in the file - a media query adds no specificity of its own. */
+  .row-actions .btn.compact { min-height: 44px; }
+}
+
+/* ── tables become stacked cards on phones (cells carry data-label) ─────── */
+@media (max-width: 640px) {
+  .table.cards, .table.cards tbody, .table.cards tr, .table.cards td { display: block; width: 100%; }
+  .table.cards thead { display: none; }
+  .table.cards tr { border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: .5rem .7rem; margin-bottom: .6rem; background: var(--surface-color); }
+  .table.cards td { border: 0; padding: .3rem 0; display: block; text-align: right !important; overflow: hidden; }
+  .table.cards td::before { content: attr(data-label); float: left; width: 5.5rem; padding-top: .15rem; color: var(--text-secondary); font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; text-align: left; }
+  .table.cards td:not([data-label])::before { content: none; }
+  .table.cards td:last-child { text-align: right; }
+}
+
+/* ── users / access ─────────────────────────────────────────────────────── */
+.access-row { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-bottom: .5rem; }
+.access-row .input.compact { flex: 1 1 160px; }
+.access-row .role-picks { margin: 0; }
+.access-row .icon-btn { margin-left: auto; }
+.badges { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .35rem; }
+.badge-warn { background: rgba(245,158,11,.16); color: #f59e0b; }
+.input-group { display: flex; gap: .5rem; align-items: stretch; margin-bottom: .75rem; }
+.input-group .input { margin-bottom: 0; flex: 1; }
+.creds-card { border: 1px solid var(--success-color); background: var(--success-soft); border-radius: var(--radius-sm); padding: .9rem 1rem; margin-bottom: 1rem; }
+.creds-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .5rem; }
+.creds-grid { display: grid; grid-template-columns: auto 1fr; gap: .25rem .9rem; font-size: .95rem; }
+.creds-grid dt { color: var(--text-secondary); }
+.creds-grid dd { font-family: monospace; font-weight: 650; overflow-wrap: anywhere; user-select: all; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.sheet.wa-modal { max-width: 520px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.sheet.wa-modal { max-width: 520px; }
+
+/* ══ Club floor ═══════════════════════════════════════════════════════════ */
+/* Tiles, balances and order lists. Only design tokens are used, so the floor
+   reads the same in the dark room and under the office lights. */
+
+.club-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: .8rem; margin-bottom: 1.25rem; }
+.club-kpi .stat { font-size: 1.5rem; }
+.club-kpi.warn { border-color: var(--warn-color); }
+.club-kpi.bad { border-color: var(--error-color); }
+.club-filters { flex-wrap: wrap; align-items: center; }
+.club-filters .chips { flex-wrap: wrap; }
+.club-filters .input-group { margin-bottom: 0; }
+.filter-chips { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; min-width: 0; }
+
+/* ── the floor plan ─────────────────────────────────────────────────────── */
+.table-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 136px), 1fr)); gap: .7rem; }
+.table-tile {
+  position: relative; display: flex; flex-direction: column; gap: .1rem; align-items: flex-start;
+  padding: .7rem .75rem .6rem; min-height: 118px; cursor: pointer; text-align: left;
+  background: var(--surface-color); color: var(--text-primary);
+  border: 1px solid var(--border-color); border-left: 4px solid var(--border-color);
+  border-radius: var(--radius-sm); transition: background .12s, transform .12s;
+}
+.table-tile:hover { background: var(--surface-hover); }
+.table-tile:active { transform: scale(.98); }
+.table-tile:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+/* flex-start, not center: a table whose label is a sentence ("Rooftop corner banquette 12") wraps
+   to two lines, and centring then drags the seat count and the order badge down to the middle of
+   it. The label is the only part allowed to take the space. */
+.tt-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .3rem; width: 100%; }
+/* Two lines, then an ellipsis. A tile is about 112px wide on a phone, so a label somebody typed as
+   a description ("Rooftop corner banquette 12") cannot be shown whole whatever is done to it.
+   `overflow-wrap: anywhere` was the wrong answer: it makes the min-content width one character, so
+   flexbox shrank the label to a 3-character column and spelled the word downwards - R-o-o / f-t-o.
+   `break-word` only breaks a word that genuinely cannot fit, and the clamp keeps a tile the same
+   height as its neighbours. The full label is on the tile's title and in its aria-label. */
+.tt-label {
+  font-size: 1.05rem; letter-spacing: .01em; min-width: 0; overflow-wrap: break-word;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+}
+.tt-seats { display: inline-flex; align-items: center; gap: .18rem; flex: none; padding-top: .15rem; font-size: .78rem; color: var(--text-secondary); }
+.tt-amount { font-size: 1.3rem; font-weight: 750; font-variant-numeric: tabular-nums; margin-top: .3rem; line-height: 1.1; }
+.tt-amount.tt-empty { color: var(--text-secondary); }
+.tt-sub { font-size: .72rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .04em; }
+.tt-held { margin-top: .25rem; font-size: .76rem; font-weight: 650; color: var(--warn-color); }
+.tt-held.is-late { display: inline-flex; align-items: center; gap: .25rem; color: var(--error-text); font-weight: 700; }
+.table-tile.is-waiting { box-shadow: inset 0 0 0 2px rgba(239, 120, 90, .55); }
+.tt-foot { margin-top: auto; padding-top: .3rem; font-size: .76rem; color: var(--text-secondary); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* In the flow of .tt-head, not pinned to the tile's corner. Absolutely positioned it had nothing
+   reserving its space, so it sat on top of the seat count on every tile that had open orders, and
+   on top of the label itself once the label wrapped. As a flex item it simply cannot collide. */
+.tt-badge { flex: none; min-width: 18px; height: 18px; padding: 0 .3rem; border-radius: 99px; background: var(--warn-color); color: #1a1205; font-size: .7rem; font-weight: 800; display: grid; place-items: center; }
+
+/* ── A table's guests, on the tile ─────────────────────────────────────────
+   Each person carries their own card, so the tile has to say WHO is at the table as well as what
+   the table holds. Three names at most: beyond that "+2 more" is more use than four truncated
+   names, and the tile has to stay the same height as every other tile in the grid. */
+.tt-guests { margin-top: auto; padding-top: .35rem; display: flex; flex-direction: column; gap: .12rem; width: 100%; }
+.tt-guest { display: flex; align-items: baseline; justify-content: space-between; gap: .4rem; font-size: .74rem; color: var(--text-secondary); line-height: 1.35; }
+/* The name gives way, the amount never does: a truncated name is still recognisable, a truncated
+   amount is a different number. */
+.tt-guest-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tt-guest-amt { flex: none; font-variant-numeric: tabular-nums; font-weight: 650; color: var(--text-primary); }
+.tt-guest.is-standing .tt-guest-name { font-style: italic; }
+.tt-guest.is-standing .tt-guest-name::after { content: ' ·'; }
+.tt-more { color: var(--text-secondary); font-style: italic; }
+.tt-standing { margin-top: .2rem; font-size: .72rem; font-weight: 650; color: var(--warn-color); }
+
+.table-tile.is-free { opacity: .72; }
+.table-tile.is-open { border-left-color: var(--success-color); }
+.table-tile.is-running { border-left-color: var(--warn-color); }
+.table-tile.is-low { border-left-color: var(--warn-color); background: var(--warn-soft); }
+.table-tile.is-over { border-left-color: var(--error-color); background: var(--error-soft); }
+
+/* ── the card sheet ─────────────────────────────────────────────────────── */
+.sheet.club-card-sheet, .sheet.club-scan-sheet { max-width: 560px; }
+.club-ident { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .8rem; }
+.club-ident .chip { background: var(--surface-2); color: var(--text-secondary); }
+
+.club-balance { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; padding: .9rem 1rem; margin-bottom: .9rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--surface-2); }
+.club-balance.is-warn { border-color: var(--warn-color); }
+.club-balance.is-bad { border-color: var(--error-color); }
+.cb-main { flex: 1 1 160px; }
+.cb-amount { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.club-balance.is-bad .cb-amount { color: var(--error-text); }
+.cb-side { display: grid; grid-template-columns: auto auto; gap: .2rem .8rem; margin: 0; font-size: .84rem; }
+.cb-side div { display: contents; }
+.cb-side dt { color: var(--text-secondary); }
+.cb-side dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+.cb-side dd.warn { color: var(--warn-color); }
+
+.tabs.compact { margin-bottom: .9rem; }
+.tabs.compact .tab { padding: .45rem .7rem; font-size: .88rem; }
+.club-tab-body { min-height: 120px; }
+.club-sub { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--text-secondary); margin: 1.1rem 0 .5rem; }
+
+/* ── orders ─────────────────────────────────────────────────────────────── */
+.order-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .5rem; }
+.order-row { display: flex; align-items: flex-start; gap: .6rem; padding: .6rem .7rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--surface-color); }
+.order-row.is-over { border-color: var(--error-color); }
+.order-row.is-void { opacity: .6; }
+.or-main { flex: 1; min-width: 0; }
+.or-top { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; font-variant-numeric: tabular-nums; }
+.or-top .muted { font-size: .78rem; }
+.or-items { font-size: .84rem; color: var(--text-secondary); margin-top: .2rem; overflow-wrap: anywhere; }
+.or-note { font-size: .78rem; margin-top: .2rem; font-style: italic; }
+.or-pick { display: flex; align-items: flex-start; gap: .6rem; width: 100%; cursor: pointer; }
+.or-pick input { margin-top: .25rem; width: 20px; height: 20px; flex: none; }
+
+.bill-total { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .5rem 0; font-size: 1rem; border-top: 1px solid var(--border-color); font-variant-numeric: tabular-nums; }
+.bill-total b { font-size: 1.15rem; }
+.bill-total.bad b { color: var(--error-text); }
+
+/* ── building a round ───────────────────────────────────────────────────── */
+.order-composer { border: 1px solid var(--primary-color); border-radius: var(--radius-sm); padding: .8rem; margin-bottom: 1rem; background: var(--surface-2); }
+.oc-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: .6rem; }
+.oc-menu { max-height: 34vh; overflow-y: auto; margin-bottom: .5rem; }
+.oc-cat h4 { font-size: .76rem; text-transform: uppercase; letter-spacing: .05em; color: var(--text-secondary); margin: .6rem 0 .35rem; }
+.oc-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: .4rem; }
+.oc-item { display: flex; flex-direction: column; gap: .1rem; align-items: flex-start; padding: .5rem .6rem; cursor: pointer; text-align: left; background: var(--surface-color); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); }
+.oc-item:hover { background: var(--surface-hover); border-color: var(--primary-color); }
+.oc-name { font-size: .85rem; font-weight: 600; line-height: 1.25; }
+.oc-price { font-size: .8rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.oc-lines { list-style: none; margin: 0 0 .5rem; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
+.oc-lines li { display: flex; align-items: center; gap: .5rem; font-size: .9rem; }
+.ocl-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ocl-qty { display: inline-flex; align-items: center; gap: .15rem; }
+.ocl-qty b { min-width: 1.6rem; text-align: center; font-variant-numeric: tabular-nums; }
+.ocl-amount { min-width: 4.5rem; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* The round's total and its send button. On a phone they stick to the bottom of the sheet that is
+   scrolling them, so tapping through a 150-item menu never takes the total or the button off the
+   screen - the waiter sees the round grow as they build it. Above a phone the sheet is short
+   enough that it would only be a bar for the sake of having one, so it stays in the flow. */
+.oc-tail { background: var(--surface-2); }
+@media (max-width: 768px) {
+  .oc-tail {
+    position: sticky; bottom: 0; z-index: 1;
+    margin: 0 -.8rem -.8rem; padding: .1rem .8rem .6rem;
+    border-top: 1px solid var(--border-color);
+    box-shadow: 0 -10px 14px -10px rgb(0 0 0 / .55);
+  }
+  .oc-tail .sheet-actions { margin-bottom: 0; }
+  .oc-tail .club-sub { margin: .4rem 0 .35rem; }
+  /* A round of fifteen would otherwise be the whole screen. Past four or so it scrolls within the
+     bar, and the total and the button stay put. */
+  .oc-tail .oc-lines { max-height: 26vh; overflow-y: auto; }
+  /* Two lines is enough to recognise a drink you tapped five seconds ago; the full menu name above
+     is where it is read in full. Unclamped, one cocktail with a sentence for a name took five rows
+     of a bar that only has room for about four. */
+  .oc-tail .ocl-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+}
+
+/* ── ledger ─────────────────────────────────────────────────────────────── */
+.ledger-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
+.ledger-list li { display: flex; align-items: flex-start; gap: .7rem; padding: .5rem .6rem; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--surface-color); font-size: .86rem; }
+.led-amount { min-width: 5.5rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.led-amount.in { color: var(--success-color); }
+.led-amount.out { color: var(--error-text); }
+.led-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.led-main small { font-size: .76rem; }
+.led-after { min-width: 5rem; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ── admin: tables, menu, report ────────────────────────────────────────── */
+.row-actions { display: flex; gap: .3rem; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+.btn.compact { padding: .35rem .6rem; font-size: .82rem; min-height: 0; }
+tr.row-off { opacity: .55; }
+.menu-form .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: .7rem; margin-bottom: .7rem; }
+.menu-form label { display: flex; flex-direction: column; gap: .25rem; font-size: .82rem; color: var(--text-secondary); }
+.menu-form .input { margin-bottom: 0; }
+.breakdown { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
+.breakdown li { display: flex; align-items: baseline; gap: .6rem; font-size: .88rem; }
+.breakdown li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.breakdown li small { font-size: .76rem; }
+.breakdown li b { font-variant-numeric: tabular-nums; }
+.role-legend { display: grid; grid-template-columns: auto 1fr; gap: .15rem .6rem; margin: .6rem 0 0; font-size: .76rem; }
+.role-legend div { display: contents; }
+.role-legend dt { font-weight: 700; }
+.role-legend dd { margin: 0; color: var(--text-secondary); }
+.sheet-actions.stack { flex-direction: column; align-items: stretch; gap: .5rem; }
+.input.input-lg { font-size: 1.4rem; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* club notifications reuse the flagged-ticket toast, in their own colour */
+.toast.toast-warn { background: var(--warn-soft); border-color: var(--warn-color); color: var(--text-primary); }
+.toast.toast-bad { background: var(--error-soft); border-color: var(--error-color); color: var(--text-primary); }
+.toast.toast-warn .toast-text b, .toast.toast-bad .toast-text b { color: var(--text-primary); }
+
+/* The six floor KPIs, on a phone.
+ *
+ * Stacked full-width they ran to about 350px, and with the header and the filters above them the
+ * first table tile started around y=715 on an 844px screen - and the tab bar covers the bottom 90.
+ * So the floor plan, which is the entire point of the floor screen, was a 40px sliver below the
+ * fold. A waiter opening the app had to scroll before they could see a single table.
+ *
+ * So on a phone the KPIs become one swipeable row about 80px tall, the way a stat strip works on
+ * any phone dashboard, and the floor starts roughly 270px higher - two full rows of tiles visible
+ * without touching the screen. The trade is that the last two KPIs need a swipe; the two that are
+ * WARNINGS are pulled to the front of the strip so that is never what gets swiped away.
+ *
+ * Deliberately not the earlier fix (one per row, number pushed right). That stopped the sub-line
+ * landing on the label at 440px, but it kept all six in the vertical budget, which is the actual
+ * problem. A horizontal strip cannot overlap: each card lays out in its own fixed width. */
+@media (max-width: 768px) {
+  .club-kpis {
+    display: flex; gap: .5rem; margin-bottom: .9rem;
+    overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+    /* same trailing fade as `.tabs`: the only hint that the strip continues */
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent 100%);
+  }
+  .club-kpis::-webkit-scrollbar { display: none; }
+  .club-kpi {
+    flex: 0 0 auto; width: 10.5rem; padding: .55rem .7rem; scroll-snap-align: start;
+    display: flex; flex-direction: column; gap: .1rem;
+  }
+  .club-kpi .label { font-size: .78rem; line-height: 1.2; }
+  .club-kpi .stat { font-size: 1.25rem; line-height: 1.15; }
+  .club-kpi > .muted { line-height: 1.2; }
+  /* Trouble first. These two are conditional and land last in the markup, which on a strip you
+     swipe is the one place a warning must never be. */
+  .club-kpi.bad { order: -2; }
+  .club-kpi.warn { order: -1; }
+
+  /* Who is here, then how to add someone - not the other way round. Stacked on a phone, the
+     create-a-user form put eight fields between the admin and the staff list they came to look at.
+     `order` on the grid items rather than a markup change, because on a wide screen the two sit
+     side by side and the form belongs on the left where it already is. */
+  .users-panel > .card:first-child { order: 2; }
+
+  /* The seven filters, same treatment. At a tappable 44px they wrapped onto three rows - about
+     180px of filter furniture above a floor plan that was already fighting for space. One row that
+     swipes costs 44px and loses nothing: the one that matters, "All sizes", is first and visible. */
+  .club-filters .input-group { flex: 1 1 100%; max-width: none !important; }
+  .filter-chips {
+    flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+    padding-bottom: .15rem;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent 100%);
+  }
+  .filter-chips::-webkit-scrollbar { display: none; }
+  .filter-chips .chips { flex-wrap: nowrap; }
+  .filter-chips .chip-btn { flex: none; white-space: nowrap; }
+}
+
+/* ── the header on a small phone ─────────────────────────────────────────── */
+/* The chip holds an avatar and four controls, and `pointer: coarse` rightly gives each of those a
+   44px touch target - about 250px before the logo has had any. Below roughly 365px that no longer
+   fits, and because the overflow is on the page itself, EVERYTHING pinned to the viewport stretches
+   with it: the tab bar, and the sheet backdrop, which is why the card sheet appeared cut off on the
+   right on a 360px phone. The touch targets stay 44px; the space comes out of the gaps and the logo
+   instead, and the logo is finally allowed to shrink rather than force the row wider.  */
+@media (max-width: 400px) {
+  /* The sheet's four tabs are its primary navigation and only just miss fitting a 360px phone, so
+     tighten them rather than leave "History" permanently behind the scroll fade. */
+  .tabs.compact { gap: .15rem; }
+  .tabs.compact .tab { padding: .45rem .45rem; gap: .3rem; }
+
+  .app-header { gap: .4rem; padding: 0 .6rem; }
+  .app-header > .brand { flex: 0 1 auto; min-width: 0; }
+  .brand-logo { height: 28px; max-width: 100%; object-fit: contain; }
+  .user-chip { gap: .1rem; }
+  .avatar { width: 30px; height: 30px; font-size: .85rem; }
+}
+
+/* Six tabs cannot fit a phone, so `.tabs` scrolls sideways - but `scrollbar-width: none` hides the
+   only hint that it does, so the last tab is cut mid-word and the strip just looks broken. Fade the
+   trailing edge instead, which is the usual way of saying "there is more this way". */
+@media (max-width: 768px) {
+  .tabs { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
+          mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%); }
+}
+
+/* A restacked row (.table.cards) turns every cell into a block, which would drop the flex layout of
+   the action cell and with it the gap between its buttons. Keep it a wrapping flex row. */
+@media (max-width: 640px) {
+  .table.cards td.row-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .3rem; padding-top: .5rem; }
+}
+
+/* ── the club admin tables on a phone: dense rows, not cards ─────────────── */
+/* `.table.cards` gives each row a card of its own, which is right for a handful of wide rows and
+   wrong for these two: a 50-table floor becomes a 15,000px scroll showing two tables at a time.
+   These rows carry three short facts, so they fold onto two lines instead - the identity on top,
+   the detail and the buttons underneath - at roughly 76px a row rather than 300. The cells are
+   placed explicitly because the grid has to re-order them: a table cell cannot be moved in the
+   markup without breaking the desktop table, which is the same table. */
+@media (max-width: 640px) {
+  .table.rows, .table.rows tbody { display: block; width: 100%; }
+  .table.rows thead { display: none; }
+  .table.rows tr {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center; gap: .15rem .5rem;
+    padding: .5rem .15rem; border-bottom: 1px solid var(--border-color);
+  }
+  .table.rows tr:last-child { border-bottom: 0; }
+  .table.rows td { display: block; border: 0; padding: 0; min-width: 0; overflow-wrap: anywhere; }
+  .table.rows td.row-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .25rem; }
+  .table.rows .empty { grid-column: 1 / -1; text-align: center; padding: 1rem 0; }
+
+  /* Table · zone        4 seats
+     [card chip]                 [scan] [edit] [out of service] [delete] */
+  .table.rows.t-tables td:nth-child(1) { grid-area: 1 / 1 / 2 / 3; }
+  .table.rows.t-tables td:nth-child(2) { grid-area: 1 / 3 / 2 / 4; text-align: right; font-size: .8rem; color: var(--text-secondary); white-space: nowrap; }
+  .table.rows.t-tables td:nth-child(2)::after { content: ' seats'; }   /* the header is hidden, so a bare "4" says nothing */
+  .table.rows.t-tables td:nth-child(3) { grid-area: 2 / 1 / 3 / 2; font-size: .82rem; }
+  .table.rows.t-tables td:nth-child(4) { grid-area: 2 / 2 / 3 / 4; }
+
+  /* Item                       ₹1,600
+     Category   [on menu]       [edit] [hide] [delete] */
+  .table.rows.t-menu td:nth-child(1) { grid-area: 1 / 1 / 2 / 3; }
+  .table.rows.t-menu td:nth-child(3) { grid-area: 1 / 3 / 2 / 4; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .table.rows.t-menu td:nth-child(2) { grid-area: 2 / 1 / 3 / 2; font-size: .82rem; color: var(--text-secondary); }
+  .table.rows.t-menu td:nth-child(4) { grid-area: 2 / 2 / 3 / 3; }
+  .table.rows.t-menu td:nth-child(5) { grid-area: 2 / 3 / 3 / 4; }
+}
+
+@media (max-width: 480px) {
+  .table-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 112px), 1fr)); gap: .5rem; }
+  .table-tile { min-height: 104px; padding: .55rem .6rem; }
+  .tt-amount { font-size: 1.1rem; }
+  .cb-amount { font-size: 1.7rem; }
+}
+
+/* ── the two worlds: events (the door) and the club (the floor) ─────────── */
+/* The switch sits beside the brand so which world you are in is never a guess. */
+.workspace-switch { display: inline-flex; gap: .15rem; padding: .18rem; border: 1px solid var(--border-color); border-radius: 99px; background: var(--surface-2); }
+.ws-btn {
+  display: inline-flex; align-items: center; gap: .3rem; padding: .34rem .72rem; border: 0; cursor: pointer;
+  border-radius: 99px; background: none; color: var(--text-secondary);
+  font: inherit; font-size: .82rem; font-weight: 650; white-space: nowrap;
+}
+.ws-btn:hover { color: var(--text-primary); }
+.ws-btn.on { background: var(--primary-soft); color: var(--primary-hover); }
+.ws-btn:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
+
+/* ── the access editor, one block per world ─────────────────────────────── */
+.access-world { padding: .7rem 0; border-top: 1px solid var(--border-color); }
+.access-world:first-of-type { border-top: 0; padding-top: 0; }
+.access-world-head { display: flex; align-items: center; gap: .35rem; margin: 0 0 .5rem; font-size: .88rem; }
+.access-world-head .muted { font-weight: 400; font-size: .8rem; }
+
+/* ── the club list on the set-up screen ─────────────────────────────────── */
+.club-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
+.club-list li { display: flex; align-items: center; gap: .6rem; padding: .45rem .1rem; border-bottom: 1px solid var(--border-color); }
+.club-list li:last-child { border-bottom: 0; }
+.cl-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 560px) {
+  .workspace-switch { order: 3; }
+  .ws-btn { padding: .3rem .55rem; font-size: .78rem; }
+}
+
+/* ══ Header layout ════════════════════════════════════════════════════════ */
+/* Four things compete for one 64px row: the logo, the workspace switch, the
+   navigation and the user controls. Adding the switch pushed that past the
+   width of a 1024px laptop, so the row is given an explicit budget instead:
+   the logo and the switch keep their size, the navigation takes what is left
+   and scrolls if it must, and the user controls shed their label first. */
+.app-header { gap: 1rem; }
+.app-header > .brand { flex: 0 0 auto; }
+.nav-desktop { flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.nav-desktop::-webkit-scrollbar { display: none; }
+.nav-link { white-space: nowrap; flex: none; }
+.user-chip { flex: 0 0 auto; min-width: 0; }
+.user-meta { min-width: 0; }
+.user-meta b, .user-meta small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.user-meta b { max-width: 11ch; }
+.user-meta small { max-width: 14ch; }
+
+/* Between 1024 and 1240 the name is the first thing worth losing: the avatar
+   already says who is signed in, and the nav must not start scrolling first. */
+@media (max-width: 1240px) {
+  .app-header { gap: .75rem; padding: 0 1rem; }
+  .user-meta { display: none; }
+  .nav-link { padding: .5rem .7rem; font-size: .88rem; }
+}
+/* Narrower still: the switch keeps its icons but drops the words. */
+@media (max-width: 1100px) {
+  .ws-btn span.ws-label { display: none; }
+  .ws-btn { padding: .34rem .5rem; }
+}
+
+/* ══ Mobile: the switch belongs with the navigation, not the logo ═════════ */
+/* On a phone the nav is the bottom tab bar, so a switch stranded in the header
+   reads as unrelated to it. It moves to a full-width segmented control pinned
+   just above the tab bar, where it sits with the thing it changes. */
+@media (max-width: 768px) {
+  .app-header { gap: .6rem; }
+  .workspace-switch {
+    position: fixed; left: 0; right: 0; z-index: 59;
+    bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+    display: flex; gap: 0; padding: .35rem .6rem;
+    border: 0; border-top: 1px solid var(--border-color); border-radius: 0;
+    background: var(--bg);
+  }
+  .ws-btn { flex: 1; justify-content: center; padding: .45rem; font-size: .8rem; }
+  .ws-btn span.ws-label { display: inline; }
+  /* the page must clear both bars */
+  .main { padding-bottom: calc(var(--tabbar-h) + 2.9rem + env(safe-area-inset-bottom)); }
+  .toast { left: .6rem; right: .6rem; }
+}
+
+/* ══ The two-world access editor ══════════════════════════════════════════ */
+/* A single-world editor has no sibling to be separated from, so it loses the
+   divider and the heading shrinks back to a plain label. */
+.access-world.solo { border-top: 0; padding-top: 0; }
+.access-world.solo .access-world-head { font-size: .8rem; color: var(--text-secondary); font-weight: 600; }
+.badge-club { background: var(--primary-soft); color: var(--primary-hover); }
+
+/* ══ The till (its own single screen) ═════════════════════════════════════ */
+/* One action, made large enough to hit without looking: this is used standing
+   up, at a counter, in the dark. */
+.till { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.till-start { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .5rem; padding: 2.25rem 1.25rem; }
+.till-start h2 { font-size: 1.25rem; margin: .2rem 0 0; }
+.till-start > svg { color: var(--primary-color); }
+.till-start .btn { margin-top: .9rem; }
+.till-form { display: flex; flex-direction: column; }
+.till-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem; margin-bottom: .7rem; }
+.till-table { font-size: 1.3rem; font-weight: 750; line-height: 1.15; }
+.till-balance { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: .5rem; margin: 0 0 1rem; padding: .6rem .7rem; border-radius: var(--radius-sm); background: var(--surface-2); }
+.till-balance div { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
+.till-balance dt { font-size: .72rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .04em; }
+.till-balance dd { margin: 0; font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.till-balance dd.warn { color: var(--warn-color); }
+.till-quick { flex-wrap: wrap; margin-top: .45rem; }
+.till-total { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.till-total .stat { font-size: 1.9rem; }
+.till-shift { min-width: 0; }
+
+@media (max-width: 900px) {
+  .till { grid-template-columns: 1fr; }
+}
+
+
+/* ── A table as a group of people ──────────────────────────────────────────
+   Opened when a table carries more than one card: the tap is then about the group rather than one
+   guest, so this lists everyone on it and is where the whole table gets billed. */
+.table-totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin: 0 0 .9rem; }
+.table-totals > div { background: var(--surface-2); border-radius: 10px; padding: .5rem .6rem; min-width: 0; }
+.table-totals dt { font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; color: var(--text-secondary); }
+.table-totals dd { margin: .15rem 0 0; font-size: .95rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.table-totals dd.warn { color: var(--warn-color); }
+
+.table-cards { list-style: none; margin: 0 0 1rem; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
+.tc-row { display: flex; align-items: stretch; gap: .3rem; }
+.tc-main { flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr auto; gap: .2rem .6rem; align-items: center;
+  text-align: left; background: var(--surface-2); border: 1px solid var(--border-color); border-radius: 10px;
+  padding: .55rem .7rem; cursor: pointer; color: inherit; font: inherit; }
+.tc-main:hover { background: var(--surface-hover); }
+.tc-main:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+.tc-who { min-width: 0; display: flex; align-items: baseline; gap: .35rem; flex-wrap: wrap; }
+.tc-who > b { overflow-wrap: break-word; }
+.tc-money { text-align: right; display: flex; flex-direction: column; line-height: 1.2; }
+.tc-money b { font-variant-numeric: tabular-nums; }
+.tc-money b.warn { color: var(--warn-color); }
+.tc-money b.bad { color: var(--error-text); }
+.tc-open { grid-column: 1 / -1; font-size: .76rem; font-weight: 650; color: var(--warn-color); }
+/* The divider is the table's seat count made visible: everything under it is standing. */
+.tc-divider { display: flex; align-items: center; gap: .5rem; margin: .25rem 0; font-size: .72rem;
+  text-transform: uppercase; letter-spacing: .04em; color: var(--text-secondary); }
+.tc-divider::after { content: ''; flex: 1; height: 1px; background: var(--border-color); }
+
+/* ── Billing a table ───────────────────────────────────────────────────────
+   One bill, split across the cards on the table. The running "left to allocate" line is the control
+   that matters: Confirm stays disabled until it reads zero, because the server refuses a split that
+   does not add up and finding that out mid-transaction wastes the guest's time, not ours. */
+.bt-total { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap;
+  background: var(--surface-2); border-radius: 12px; padding: .7rem .85rem; margin-bottom: .8rem; }
+.bt-rows { list-style: none; margin: 0 0 .8rem; padding: 0; display: flex; flex-direction: column; gap: .5rem; }
+.bt-row { display: grid; grid-template-columns: 1fr auto; gap: .3rem .7rem; align-items: center;
+  background: var(--surface-2); border: 1px solid var(--border-color); border-radius: 10px; padding: .55rem .7rem; }
+.bt-who { min-width: 0; display: flex; flex-direction: column; gap: .1rem; }
+.bt-who > b { overflow-wrap: break-word; }
+.bt-who small { font-size: .74rem; }
+.bt-amount { display: flex; align-items: center; gap: .4rem; }
+.bt-amount .input { width: 7.5rem; text-align: right; font-variant-numeric: tabular-nums; }
+.bt-short { grid-column: 1 / -1; margin: 0; font-size: .76rem; color: var(--error-text); }
+.bt-left { display: flex; align-items: center; gap: .4rem; border-radius: 10px; padding: .55rem .75rem;
+  margin-bottom: .9rem; font-size: .86rem; font-weight: 650; }
+.bt-left.is-ok { background: var(--success-soft); color: var(--success-color); }
+.bt-left.is-bad { background: var(--warn-soft); color: var(--warn-color); }
+/* An amount a card cannot cover. Marked on the box itself, because the explanation under it is the
+   second thing read and the red box is the first. */
+.input.is-bad { border-color: var(--error-color); }
+
+/* A table's cards in the set-up list: several chips in one cell, wrapping rather than stretching
+   the column until the table scrolls sideways. */
+.cards-cell { display: flex; flex-wrap: wrap; gap: .25rem; }
+.chip-standing { background: var(--warn-soft); color: var(--warn-color); font-style: italic; }
+
+/* A fieldset used only to disable a form wholesale, with none of the browser's own chrome. The
+   settings form uses it so a viewer can read every rule without being able to type into it. */
+.fs-plain { border: 0; margin: 0; padding: 0; min-width: 0; }
+.fs-plain:disabled .input,
+.fs-plain:disabled select { opacity: .7; cursor: not-allowed; }
+
+/* ── The new club surfaces on a phone ─────────────────────────────────────── */
+@media (max-width: 640px) {
+  /* Three money boxes side by side are ~95px each at 320px, which wraps every label onto three
+     lines. Two columns with the unbilled figure spanning the row reads as a sentence instead. */
+  .table-totals { grid-template-columns: 1fr 1fr; }
+  .table-totals > div:last-child { grid-column: 1 / -1; }
+
+  /* The amount box drops under the name rather than squeezing it: a name is the thing being
+     identified, and 7.5rem of input beside it left about four characters for "Mr & Mrs
+     Vishwakarma". */
+  .bt-row { grid-template-columns: 1fr; }
+  .bt-amount { justify-content: flex-end; }
+  .bt-amount .input { width: 100%; max-width: 9rem; }
+
+  .tc-main { grid-template-columns: 1fr; }
+  .tc-money { text-align: left; flex-direction: row; align-items: baseline; gap: .35rem; }
+}
+
+@media (pointer: coarse) {
+  /* Tapped by a biller standing at a table, often one-handed. */
+  .tc-main { min-height: 56px; }
+  .bt-amount .input { min-height: 44px; }
+}
+
+/* ── The silent auction ───────────────────────────────────────────────────── */
+/* Three surfaces, three very different readers: the admin panel (a manager at a desk), the screen
+   (the back of a room), and the guest page (a stranger's phone, one-handed, in the dark). */
+
+.panel-bar { display: flex; gap: .5rem; align-items: center; margin-bottom: .8rem; flex-wrap: wrap; }
+.panel-bar .input { flex: 1 1 200px; min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: .6rem; flex-wrap: wrap; margin-bottom: .5rem; }
+.panel-head h3 { margin: 0; font-size: .98rem; }
+.two-up { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.table .num { text-align: right; }
+
+/* The lot that is up. Given its own card above the queue because during service it is the only
+   thing on this screen anybody is looking at. */
+.live-lot { border: 1px solid var(--primary-soft); margin-bottom: .8rem; }
+.live-clock { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 1.2rem; }
+.live-clock.is-urgent { color: var(--error-text); }
+.live-figure { display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap; margin: .3rem 0 .6rem; }
+.live-figure strong { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.live-bidder { color: var(--text-secondary); }
+.open-lot { display: inline-flex; gap: .3rem; align-items: center; }
+.open-lot .input { min-width: 86px; padding-block: .35rem; }
+.table.rows tr.is-sold td, .table.rows tr.is-unsold td, .table.rows tr.is-withdrawn td { opacity: .72; }
+.t-bids tr.is-out td { opacity: .5; text-decoration: line-through; }
+.add-lot { margin-top: .6rem; }
+
+/* ── The screen in the room ───────────────────────────────────────────────── */
+/* Sized in vw/vh, not px: this runs on whatever television the venue owns, and a layout tuned to a
+   laptop is unreadable at 10 metres on a 55-inch panel. */
+.screen { min-height: 100vh; height: 100vh; overflow: hidden; display: flex; flex-direction: column; background: var(--bg-color); padding: 2.4vh 4vw; gap: 1vh; }
+.screen.is-plain { background: #000; }
+/* Wraps, and the title is the part that gives: on a narrow laptop the brand, the auction's name,
+   the reconnecting notice and the full-screen button together are wider than the viewport, and a
+   big screen that scrolls sideways is a big screen with a scrollbar across the bottom of it. */
+.screen-head { display: flex; align-items: center; gap: .6rem 1rem; flex-wrap: wrap; min-width: 0; }
+.screen-head h2 {
+  margin: 0; font-size: clamp(1rem, 1.8vw, 1.6rem); color: var(--text-secondary); font-weight: 500;
+  min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.screen-head-right { margin-left: auto; display: flex; align-items: center; gap: .5rem; flex: 0 0 auto; }
+.screen-offline { color: var(--error-text); font-size: .9rem; white-space: nowrap; }
+.screen-mid { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 1vh; }
+.screen-idle { font-size: clamp(1.6rem, 4vw, 3.4rem); margin: 0; color: var(--text-secondary); }
+.screen-next-title { font-size: clamp(1.8rem, 5vw, 4.5rem); font-weight: 700; margin: 0; }
+
+/* The lot: the picture on the left, everything the room reads on the right, both centred in the
+   height of the screen. No panels - the velvet is the backdrop, gold type does the work. */
+.screen-lot {
+  flex: 1; min-height: 0; display: grid;
+  grid-template-columns: minmax(0, 25%) minmax(0, 33%) minmax(0, 1fr);
+  align-items: center; gap: 3vw; padding: 2vh 0;
+}
+.screen-lot.no-image { grid-template-columns: minmax(0, 30%) minmax(0, 1fr); }
+
+/* The last ten bids, down the left: who, from which table, how much, and when to the second. */
+.screen-bids {
+  align-self: stretch; display: flex; flex-direction: column; gap: .2vh; min-width: 0; overflow: hidden;
+  padding: 2.2vh 1.4vw; border-radius: 16px;
+  background: rgba(26, 4, 7, .5); border: 1px solid rgba(232, 200, 106, .18);
+}
+.screen-bids > .screen-cap { margin-bottom: .8vh; }
+.screen-bid-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1vw; align-items: baseline;
+  padding: .9vh 0; border-bottom: 1px solid rgba(232, 200, 106, .16); color: #e4d2bb;
+  font-size: clamp(.85rem, 1.25vw, 1.9rem); animation: slidein .35s ease-out;
+}
+.screen-bid-row .sb-who { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.screen-bid-row .sb-amt { font-variant-numeric: tabular-nums; color: #f3e3c3; }
+.screen-bid-row .sb-at { grid-column: 1 / -1; font-size: .72em; color: #b9987f; font-variant-numeric: tabular-nums; }
+.screen-bid-row.is-top { color: #f7ead3; }
+.screen-bid-row.is-top .sb-amt { color: #e8c86a; }
+.screen-bid-row .screen-table { font-size: .75em; margin-left: .4em; }
+.screen-lot-art { display: flex; justify-content: center; align-items: center; min-width: 0; min-height: 0; }
+.screen-lot-img {
+  display: block; max-width: 100%; max-height: 72vh; object-fit: contain; border-radius: 18px;
+  padding: clamp(6px, .6vw, 12px);
+  background: linear-gradient(135deg, #efd68a, #c6ac43 45%, #8a6d1f 55%, #efd68a);
+  box-shadow: 0 1.5vh 6vh rgba(0, 0, 0, .5);
+}
+.screen-lot-info { display: flex; flex-direction: column; gap: .8vh; min-width: 0; min-height: 0; max-height: 100%; }
+.screen-lot-info .screen-lot-desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.screen-lot-title {
+  font-size: clamp(1.8rem, 3.6vw, 5.2rem); line-height: 1.05; margin: 0; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.screen-lot-rule { display: block; width: 9vw; height: 3px; margin: 1.4vh 0 1vh; border-radius: 2px; background: linear-gradient(90deg, #e8c86a, rgba(232, 200, 106, 0)); }
+.screen-live { display: flex; flex-direction: column; align-items: flex-start; gap: 2vh; }
+.screen-live .screen-high strong, .screen-live .screen-clock { font-size: clamp(2rem, 4.4vw, 6.4rem); }
+.screen-timer { display: flex; flex-direction: column; }
+.screen-hint { font-size: clamp(.9rem, 1.5vw, 2rem); color: var(--text-secondary); }
+.screen-lot-maker { font-size: clamp(1.2rem, 2.2vw, 3rem); color: var(--text-secondary); margin: .1rem 0 .3rem; }
+.screen-lot-desc { font-size: clamp(1rem, 1.8vw, 2.6rem); color: var(--text-secondary); margin: 0; }
+
+/* The countdown is the second-biggest thing on the screen, and red for the last ten seconds -
+   that is the moment the room is actually watching. */
+.screen-clock {
+  font-size: clamp(2.2rem, 5.4vw, 8rem); font-weight: 800; font-variant-numeric: tabular-nums;
+  line-height: 1; letter-spacing: -.02em; position: relative;
+}
+.screen-clock.is-urgent { color: var(--error-text); animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .55; } }
+.screen-extended {
+  display: block; font-size: clamp(.8rem, 1.4vw, 1.2rem); font-weight: 700; letter-spacing: .12em;
+  color: var(--success-color); margin-top: .2rem;
+}
+.screen-high { display: flex; flex-direction: column; }
+.screen-cap { font-size: clamp(.75rem, 1.1vw, 1.5rem); text-transform: uppercase; letter-spacing: .08em; color: var(--text-secondary); }
+.screen-high strong { font-size: clamp(2.2rem, 5.4vw, 8rem); font-variant-numeric: tabular-nums; line-height: 1.05; }
+.screen-bidder { font-size: clamp(1rem, 2.2vw, 3.2rem); color: var(--primary-hover); font-weight: 600; }
+@keyframes slidein { from { opacity: 0; transform: translateY(-6px); } }
+.screen-next { color: var(--text-secondary); font-size: clamp(.85rem, 1.3vw, 1.8rem); margin: 0; }
+
+/* A television is landscape, but the same screen gets opened on a laptop and on a tablet held
+   upright while somebody sets it up. */
+@media (max-width: 900px), (orientation: portrait) {
+  .screen-lot, .screen-lot.no-image { grid-template-columns: 1fr; align-content: center; gap: 2.4vh; }
+  .screen-bids { order: 3; }
+  .screen-lot-img { max-height: 30vh; }
+  /* Stacked, it is taller than one screen: let it scroll rather than spill the bid list over the
+     "Next" line. A projector is landscape and never gets here. */
+  .screen { height: auto; overflow: visible; }
+  .screen-lot { flex: none; }
+}
+
+/* ── The guest's phone ────────────────────────────────────────────────────── */
+/* No nav, no footer, nothing to get lost in: one lot, one price, one button. */
+.bid-page {
+  min-height: 100dvh; max-width: 520px; margin: 0 auto;
+  padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: .8rem;
+}
+/* The crest: a gavel, the name in a serif, and a thin gold rule with a diamond in it. */
+.bid-head { display: flex; flex-direction: column; align-items: center; gap: .2rem; padding-top: .2rem; text-align: center; }
+.bid-crest { display: inline-flex; color: #f1d58a; filter: drop-shadow(0 0 8px rgba(232, 170, 70, .45)); }
+.bid-brand {
+  font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.7rem, 8vw, 2.1rem); font-weight: 600; line-height: 1.1; letter-spacing: .01em; color: #f1d58a;
+}
+.bid-ornament {
+  position: relative; width: min(170px, 50vw); height: 10px;
+  background: linear-gradient(90deg, transparent, rgba(232, 200, 106, .85) 42%, transparent 42% 58%, rgba(232, 200, 106, .85) 58%, transparent) center / 100% 1px no-repeat;
+}
+.bid-ornament::after {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px;
+  border: 1.5px solid #f1d58a; transform: translate(-50%, -50%) rotate(45deg);
+}
+.bid-who { margin-top: .25rem; font-size: .85rem; color: var(--text-secondary); text-align: center; overflow-wrap: anywhere; }
+.bid-card { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 16px; padding: 1rem; }
+.bid-card h2 { margin: 0 0 .3rem; font-size: 1.1rem; }
+/* Nothing live: a slim note rather than a big empty card, so the service button is the thing in reach. */
+.bid-idle {
+  display: flex; align-items: flex-start; gap: .7rem; margin-top: .6rem; padding: .8rem .95rem;
+  border: 1px solid rgba(232, 200, 106, .28); border-radius: 14px; background: rgba(26, 4, 7, .55);
+}
+.bid-idle b { display: block; color: #e8c86a; font-size: .98rem; }
+.bid-idle p { margin: .2rem 0 0; font-size: .84rem; color: var(--text-secondary); line-height: 1.4; }
+.bid-idle-dot {
+  flex: none; width: 10px; height: 10px; margin-top: .35rem; border-radius: 50%; background: #e8c86a;
+  box-shadow: 0 0 0 0 rgba(232, 200, 106, .6); animation: idlepulse 2s ease-out infinite;
+}
+@keyframes idlepulse { to { box-shadow: 0 0 0 10px rgba(232, 200, 106, 0); } }
+@media (prefers-reduced-motion: reduce) { .bid-idle-dot { animation: none; } }
+.bid-manual { margin-top: .8rem; }
+.bid-error { color: var(--error-text); font-size: .9rem; margin: .4rem 0 0; }
+.bid-flash {
+  background: var(--primary-soft); color: var(--primary-hover); border-radius: 12px;
+  padding: .55rem .8rem; font-weight: 600; text-align: center;
+}
+
+/* Auction | My bill. A segmented control rather than a nav bar: two places, always both in reach. */
+.bid-tabs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 18px;
+  background: rgba(20, 3, 6, .62); border: 1px solid rgba(232, 200, 106, .3);
+}
+.bid-tabs button {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+  min-height: 52px; border: 0; border-radius: 14px; background: transparent; color: #e9d9b8;
+  font: inherit; font-size: 1.05rem; font-weight: 600; cursor: pointer;
+}
+.bid-tabs button.on {
+  background: linear-gradient(180deg, #d6a44a, #9c6a24); color: #fff4d6;
+  box-shadow: 0 0 18px rgba(232, 170, 70, .45), inset 0 0 0 1px rgba(255, 220, 140, .7);
+}
+.bid-tabs button:focus-visible { outline: 2px solid #f1d58a; outline-offset: 2px; }
+.bid-tab-live {
+  width: 8px; height: 8px; border-radius: 50%; background: #e8c86a;
+  animation: idlepulse 2s ease-out infinite;
+}
+.bid-outbid {
+  display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .65rem .8rem;
+  border-radius: 12px; border: 1px solid var(--error-color); background: rgba(120, 20, 30, .35); font-size: .88rem;
+}
+.bid-outbid b { color: #ffd7cf; }
+
+/* The bill tab: maroon cards edged in gold, the balance first and the top-up last. */
+.bill-tab { --gold: #f1d58a; --gold-line: #e8b95a; --cream: #fff2d8; --cream-2: #e9d9b8; display: flex; flex-direction: column; gap: .9rem; }
+.bill-tab h3 { margin: 0; font-size: .95rem; }
+.bill-tab b.bad { color: var(--error-text); }
+.bill-tab b.good { color: var(--success-color); }
+
+.bill-card {
+  position: relative; isolation: isolate; overflow: hidden; padding: 1.1rem 1.1rem 1rem; border-radius: 20px;
+  border: 1.5px solid var(--gold-line);
+  background: radial-gradient(110% 90% at 90% 0%, rgba(160, 50, 30, .5), transparent 60%), linear-gradient(160deg, #4d0d14, #2a0609);
+  box-shadow: 0 0 24px rgba(232, 170, 70, .32), inset 0 0 0 1px rgba(255, 210, 130, .12);
+}
+.bill-card-art {
+  position: absolute; z-index: -1; top: 0; right: -4px; width: 128px; height: 76px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center; transform: rotate(-22deg);
+  border: 1.5px solid var(--gold-line); color: var(--gold);
+  background: linear-gradient(135deg, rgba(100, 24, 22, .95), rgba(38, 6, 10, .95)); box-shadow: 0 0 16px rgba(232, 170, 70, .3);
+}
+.bill-card-art svg { transform: rotate(90deg); }
+.bill-cap { display: flex; align-items: center; gap: .6rem; margin: 0; font-size: 1.1rem; font-weight: 600; color: var(--cream); }
+.bill-cap svg { flex: none; color: var(--gold); }
+.bill-big {
+  margin: .35rem 0 .95rem; font-size: clamp(2.3rem, 11vw, 3rem); font-weight: 800; line-height: 1.05; color: var(--gold);
+  font-variant-numeric: tabular-nums; text-shadow: 0 0 18px rgba(232, 170, 70, .35); overflow-wrap: anywhere;
+}
+.bill-sub { margin: .4rem 0 0; font-size: .92rem; color: var(--cream-2); }
+.bill-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+.bill-split > span {
+  display: flex; align-items: center; gap: .6rem; min-width: 0; padding: .7rem .7rem; border-radius: 14px;
+  background: rgba(20, 3, 6, .45); border: 1px solid rgba(232, 200, 106, .2);
+}
+.bill-split > span > svg { flex: none; color: var(--gold); }
+.bill-split > span > span { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+.bill-split small { font-size: .74rem; line-height: 1.2; color: var(--cream-2); }
+.bill-split b { font-size: 1.15rem; color: var(--cream); font-variant-numeric: tabular-nums; }
+.bill-split b.bad { color: var(--error-text); }
+
+.bid-card.bill-sec {
+  padding: .9rem 1rem; border-radius: 18px; border: 1px solid rgba(214, 110, 90, .45);
+  background: linear-gradient(180deg, rgba(62, 10, 16, .82), rgba(38, 6, 10, .82));
+}
+.bill-row-head {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .4rem;
+  padding-bottom: .7rem; margin-bottom: .2rem; border-bottom: 1px solid rgba(232, 200, 106, .16);
+}
+.bill-sec h3 { display: flex; align-items: center; gap: .5rem; font-size: 1.05rem; font-weight: 700; color: var(--cream); }
+.bill-sec h3 svg { flex: none; color: var(--gold); }
+.gbill-total {
+  padding: .25rem .8rem; border-radius: 99px; border: 1px solid rgba(232, 200, 106, .6); background: rgba(120, 40, 20, .35);
+  font-weight: 800; font-size: 1.12rem; color: var(--gold); font-variant-numeric: tabular-nums;
+}
+.bill-guests, .bill-list, .bill-orders { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.bill-guests li, .bill-list li {
+  display: flex; justify-content: space-between; align-items: center; gap: .8rem; padding: .65rem 0;
+  border-bottom: 1px solid rgba(232, 200, 106, .12); font-variant-numeric: tabular-nums;
+}
+.bill-guests li:last-child, .bill-list li:last-child, .bill-orders li:last-child { border-bottom: 0; }
+.bill-who { display: inline-flex; align-items: center; gap: .7rem; flex: 1 1 auto; min-width: 4.5rem; color: var(--cream); overflow-wrap: anywhere; }
+.bill-who svg { flex: none; color: var(--gold); }
+.bill-guests li.is-me .bill-who { font-weight: 700; }
+.bill-state { display: inline-flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: .1rem .4rem; flex: 0 1 auto; min-width: 0; text-align: right; color: var(--cream-2); font-size: .95rem; }
+.bill-ok, .bill-status.is-settled svg { flex: none; color: #3fb96b; }
+.bill-ok circle, .bill-status.is-settled svg circle { fill: currentColor; }
+.bill-ok path, .bill-status.is-settled svg path { stroke: #fff; }
+.bill-list li > span { display: flex; flex-direction: column; min-width: 0; color: var(--cream); }
+.bill-list li small { font-size: .82rem; }
+.bill-list li b { flex: none; font-size: 1.05rem; color: var(--cream); font-variant-numeric: tabular-nums; }
+.bill-ask { margin-top: .7rem; display: inline-flex; align-items: center; justify-content: center; gap: .45rem; }
+.gbill-note { margin: .5rem 0 0; font-size: .78rem; }
+.bill-empty { margin: .5rem 0 0; }
+
+/* Mine | Whole Table: a slim pill switch, the chosen side filled gold. Each button is still a 44px
+   tall tap target - the pill is drawn smaller inside it (the track on ::before, the fill on the span). */
+.bill-scope { position: relative; isolation: isolate; display: inline-flex; padding: 0 2px; margin-left: auto; }
+.bill-scope::before {
+  content: ''; position: absolute; z-index: -1; inset: 5px 0; border-radius: 99px;
+  border: 1px solid rgba(232, 200, 106, .35); background: rgba(20, 3, 6, .5);
+}
+.bill-scope button {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none;
+  color: var(--cream); font: inherit; font-size: .78rem; font-weight: 600; cursor: pointer;
+}
+.bill-scope button span { display: inline-flex; align-items: center; height: 28px; padding: 0 .55rem; border-radius: 99px; white-space: nowrap; }
+.bill-scope button.on span { background: linear-gradient(180deg, #f6d27c, #e0a944); color: #3a1405; box-shadow: 0 0 8px rgba(232, 170, 70, .4); }
+.bill-scope button:focus-visible { outline: none; }
+.bill-scope button:focus-visible span { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.bill-orders li { padding: .7rem 0; border-bottom: 1px solid rgba(232, 200, 106, .12); }
+.bill-order-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .35rem; font-size: .85rem; color: var(--cream-2); }
+.bill-order-head .chip { margin-left: .4rem; font-size: .72rem; }
+.bill-status {
+  display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .6rem; border-radius: 99px;
+  font-size: .8rem; font-weight: 700; background: rgba(255, 255, 255, .07); color: var(--cream-2);
+}
+.bill-status.is-settled { background: rgba(63, 185, 107, .14); color: #8be3a8; }
+.bill-line { display: flex; justify-content: space-between; gap: .8rem; font-size: 1rem; color: var(--cream); font-variant-numeric: tabular-nums; }
+.bill-line span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.bill-line span:last-child { font-weight: 700; }
+.bill-line-total { margin-top: .25rem; padding-top: .25rem; border-top: 1px dashed rgba(232, 200, 106, .25); font-weight: 700; }
+
+/* Today's top-up: last on the page, but lit like the balance card so it is easy to find. */
+.bill-topup {
+  padding: .85rem 1rem; border-radius: 18px; border: 1.5px solid var(--gold-line);
+  background: linear-gradient(90deg, rgba(118, 34, 22, .82), rgba(58, 9, 12, .86));
+  box-shadow: 0 0 22px rgba(232, 170, 70, .32);
+}
+.bill-topup-main { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .8rem; }
+.bill-topup-icon { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: rgba(20, 3, 6, .55); color: var(--gold); }
+.bill-topup-text { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+.bill-topup-text b { font-size: 1.12rem; color: var(--cream); }
+.bill-topup-text small { font-size: .8rem; line-height: 1.25; color: var(--cream-2); }
+.bill-topup-amt {
+  padding-left: .8rem; border-left: 1px solid rgba(232, 200, 106, .45);
+  font-size: 1.55rem; font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.bill-topup-more { margin-top: .5rem; }
+.bill-topup-more summary { display: flex; align-items: center; min-height: 44px; color: var(--gold); font-size: .88rem; font-weight: 600; cursor: pointer; }
+
+@media (max-width: 380px) {
+  .bill-card-art { width: 104px; height: 66px; right: -6px; opacity: .75; }
+  .bill-split > span { padding: .6rem .55rem; gap: .45rem; }
+  .bill-split > span > svg { width: 20px; height: 20px; }
+  .bill-split b { font-size: 1.02rem; }
+  .bill-card-art { top: -4px; }
+  .bill-topup { padding: .8rem .8rem; }
+  .bill-topup-main { gap: .6rem; }
+  .bill-topup-icon { width: 40px; height: 40px; }
+  .bill-topup-text b { font-size: 1rem; white-space: nowrap; }
+  .bill-topup-text small { font-size: .74rem; }
+  .bill-topup-amt { font-size: 1.2rem; padding-left: .6rem; }
+}
+@media (max-width: 340px) { .bill-split { grid-template-columns: 1fr; } }
+
+.bid-lot.is-winning { border-color: var(--success-color); }
+/* The lot, laid out as a catalogue page: the piece, then whose it is, then what it is - centred,
+   because there is exactly one thing on this screen and nothing to align it against. */
+.bid-lot { text-align: center; }
+.bid-title { font-size: 1.5rem; line-height: 1.15; margin: 0 0 .1rem; }
+/* The credit. Lighter than the title and heavier than the description, because at a charity
+   auction the maker's name is very often the reason the lot sells. */
+.bid-maker { color: var(--text-secondary); font-size: 1.02rem; margin: 0 0 .5rem; }
+.bid-desc { color: var(--text-secondary); margin: 0 0 .6rem; }
+/* The gallery. The picture sets its own height between a floor and a ceiling - a fixed aspect
+   ratio was the first try and it was wrong: lots are photographed both ways, so a portrait frame
+   put a landscape painting in a letterbox with a third of the screen empty above it. The floor
+   stops the card jumping while the photo is in flight; the ceiling keeps the price and the clock
+   above the fold. `contain`, not `cover` - a cropped painting is worse than a letterboxed one. */
+.bid-gallery { margin-bottom: .7rem; }
+.bid-strip {
+  display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; border-radius: 14px;
+}
+.bid-strip::-webkit-scrollbar { display: none; }
+.bid-frame {
+  flex: 0 0 100%; scroll-snap-align: center;
+  min-height: 170px; max-height: 44vh;
+  display: flex; align-items: center; justify-content: center;
+}
+.bid-frame img { max-width: 100%; max-height: 44vh; object-fit: contain; display: block; }
+/* Dots follow the scroll rather than drive it, so letting go halfway cannot leave them lying. */
+.bid-dots { display: flex; gap: .4rem; justify-content: center; margin-top: .5rem; }
+.bid-dots i {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--text-secondary);
+  opacity: .35; transition: opacity .15s;
+}
+.bid-dots i.on { opacity: 1; background: var(--primary-color); }
+
+/* The table, read out loud when a waiter asks where you are sitting. */
+.bid-table {
+  display: inline-block; margin-left: .45rem; padding: .05rem .5rem;
+  background: var(--primary-soft); border: 1px solid var(--accent-line);
+  border-radius: 999px; color: var(--primary-hover); font-weight: 800; font-size: .92em;
+}
+
+/* Calling a waiter. Quiet by default - it sits under the thing the page is actually for - and it
+   becomes a flat statement once the call is in, rather than staying pressable. */
+.bid-service { margin-top: .9rem; }
+.bid-service .btn + .btn { margin-top: .45rem; }
+.bid-service.is-sent {
+  display: flex; align-items: center; justify-content: center; gap: .45rem;
+  padding: .8rem; border-radius: var(--radius-sm);
+  background: var(--success-soft); color: var(--success-color); font-weight: 700;
+}
+.bid-lot .bid-figure, .bid-lot .bid-clock { justify-content: center; }
+.bid-figure { display: flex; flex-direction: column; gap: .1rem; margin: .6rem 0; }
+.bid-label { font-size: .78rem; text-transform: uppercase; letter-spacing: .07em; color: var(--text-secondary); }
+.bid-amount { font-size: 2.4rem; font-variant-numeric: tabular-nums; line-height: 1.05; }
+.bid-by { color: var(--text-secondary); }
+.bid-clock { display: inline-flex; align-items: center; gap: .3rem; font-variant-numeric: tabular-nums; font-weight: 600; }
+.bid-clock.is-urgent { color: var(--error-text); }
+.bid-state { margin: .5rem 0 0; font-weight: 600; }
+.bid-state.is-good { color: var(--success-color); }
+
+.bid-actions { display: flex; flex-direction: column; gap: .5rem; }
+/* The amount is repeated here on purpose: the tap that commits money is never the tap that chose
+   the figure, and the figure is spelled out again next to the button that commits it. */
+.bid-confirm-q { text-align: center; font-size: 1.1rem; font-weight: 600; margin: 0; }
+.bid-note { font-size: .8rem; color: var(--text-secondary); text-align: center; margin: 0; }
+.bid-actions .btn { min-height: 56px; }
+
+.bid-mine h3 { margin: 0 0 .4rem; font-size: .9rem; }
+.bid-mine ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .25rem; }
+.bid-mine li { display: flex; justify-content: space-between; gap: 1rem; font-size: .9rem; }
+.bid-mine li.is-out { opacity: .5; text-decoration: line-through; }
+
+@media (max-width: 400px) {
+  .two-up { grid-template-columns: 1fr; }
+  .bid-amount { font-size: 2rem; }
+}
+
+/* The auction's three row-tables on a phone, placed the same way the floor's are: identity on the
+   first line with the figure beside it, the detail and the buttons underneath. Without this the
+   generic three-column grid drops each table's fourth cell onto a centred line of its own, which
+   puts the retract button in the middle of the row it belongs to. */
+@media (max-width: 640px) {
+  /* 1. Signed shirt            ₹5,000
+     up now                   [1 min ▾] [put it up] */
+  .table.rows.t-lots td:nth-child(1) { grid-area: 1 / 1 / 2 / 3; }
+  .table.rows.t-lots td:nth-child(2) { grid-area: 1 / 3 / 2 / 4; text-align: right; white-space: nowrap; }
+  .table.rows.t-lots td:nth-child(3) { grid-area: 2 / 1 / 3 / 2; font-size: .82rem; }
+  .table.rows.t-lots td:nth-child(4) { grid-area: 2 / 2 / 3 / 4; }
+
+  /* Aditi R.                  ₹18,500
+     T5 · 05:44                        [undo] */
+  .table.rows.t-bids td:nth-child(1) { grid-area: 1 / 1 / 2 / 3; }
+  .table.rows.t-bids td:nth-child(2) { grid-area: 1 / 3 / 2 / 4; text-align: right; white-space: nowrap; }
+  .table.rows.t-bids td:nth-child(3) { grid-area: 2 / 1 / 3 / 2; font-size: .82rem; }
+  .table.rows.t-bids td:nth-child(4) { grid-area: 2 / 2 / 3 / 4; }
+
+  .table.rows.t-settle td:nth-child(1) { grid-area: 1 / 1 / 2 / 3; }
+  .table.rows.t-settle td:nth-child(2) { grid-area: 1 / 3 / 2 / 4; text-align: right; white-space: nowrap; }
+  .table.rows.t-settle td:nth-child(3) { grid-area: 2 / 1 / 3 / 2; font-size: .82rem; }
+  .table.rows.t-settle td:nth-child(4) { grid-area: 2 / 2 / 3 / 4; }
+
+  /* The window picker plus its button is two controls in one cell; let them wrap rather than
+     squeezing the select down to an unreadable width. */
+  .open-lot { flex-wrap: wrap; justify-content: flex-end; }
+  .live-figure strong { font-size: 1.35rem; }
+}
+
+/* ── The auction's figures inside a report ──────────────────────────────────
+   Deliberately set apart from the bar totals above it. The money is separate in the database and
+   it has to look separate here too, or somebody reconciling the night adds a hammer total into
+   the takings. `flat` is the z-report's variant: that panel is already a card. */
+.auction-figures { margin-bottom: 1.25rem; }
+.auction-figures .breakdown { margin-bottom: .6rem; }
+.auction-figures.flat {
+  margin: .9rem 0; padding-top: .9rem;
+  border-top: 1px solid var(--border-color);
+}
+.auction-figures.flat .card-title { margin-top: 0; }
+
+/* ── The table QR print sheet ───────────────────────────────────────────────
+   On paper this is the only thing on the page. Hidden by `visibility` rather than `display`,
+   because the sheet lives deep inside the manage page and hiding its ancestors would take it
+   with them. */
+.qr-sheet .qr-actions { display: flex; gap: .4rem; flex-wrap: wrap; }
+.qr-note { font-size: .82rem; margin: .4rem 0 .9rem; }
+.qr-grid {
+  display: grid; gap: .9rem;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+}
+.qr-tile {
+  margin: 0; padding: .7rem; text-align: center; break-inside: avoid;
+  border: 1px solid var(--border-color); border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  display: flex; flex-direction: column; gap: .5rem; align-items: center;
+}
+.qr-tile.off { opacity: .55; }
+/* The code is printed black on white whatever the theme is, so it needs its own white field -
+   a dark card behind a white QR reads as a mistake on screen and wastes ink on paper. */
+.qr-img {
+  background: #fff; border-radius: 6px; padding: .4rem; line-height: 0;
+  display: grid; place-items: center; min-height: 120px; width: 100%;
+}
+.qr-img img { width: 100%; height: auto; max-width: 170px; image-rendering: pixelated; }
+.qr-tile figcaption { display: flex; flex-wrap: wrap; gap: .3rem; align-items: baseline; justify-content: center; }
+.qr-tile figcaption b { font-size: 1.05rem; }
+.qr-hint { width: 100%; font-size: .72rem; }
+.qr-rotate { padding: .3rem .6rem; font-size: .78rem; }
+
+@media print {
+  body.qr-print { visibility: hidden; }
+  body.qr-print .qr-sheet, body.qr-print .qr-sheet * { visibility: visible; }
+  body.qr-print .qr-sheet {
+    position: absolute; top: 0; left: 0; width: 100%;
+    background: #fff; border: 0; padding: 0;
+  }
+  /* The buttons, the loader and the explanatory copy are screen furniture; paper gets codes. */
+  body.qr-print .qr-actions, body.qr-print .qr-note,
+  body.qr-print .qr-rotate, body.qr-print .qr-sheet .alert { display: none !important; }
+  .qr-grid { grid-template-columns: repeat(3, 1fr); }
+  .qr-tile { border: 1px solid #d4d4d8; background: #fff; }
+  .qr-img img { max-width: 100%; }
+}
+
+@media (max-width: 640px) {
+  /* Title and three buttons on one line leaves the heading two cramped words wide. Stack it. */
+  .qr-sheet .creds-head { flex-direction: column; align-items: stretch; gap: .5rem; }
+  .qr-sheet .qr-actions { justify-content: flex-start; }
+  .qr-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+}
+
+/* ── The sold moment ────────────────────────────────────────────────────────
+   A lot that just vanished into "Next up" gave the room nothing to applaud and the winner no
+   idea it was them. This takes the whole screen until it is closed: the thing, what it went for,
+   and who won it with their table — by public label only, the same "Rohit S." the screen shows
+   all night, never a card code. */
+.screen-sold {
+  position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; gap: 1.4vh;
+  padding: 2vh 4vw; overflow: hidden; isolation: isolate;
+}
+/* A warm pool of light behind the winner, breathing slowly. */
+.screen-sold::before {
+  content: ''; position: absolute; inset: -20%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(232, 200, 106, .22), rgba(232, 200, 106, 0) 70%);
+  animation: soldglow 4s ease-in-out infinite alternate;
+}
+@keyframes soldglow { from { opacity: .55; transform: scale(.94); } to { opacity: 1; transform: scale(1.04); } }
+
+.screen-sold > * { animation: soldrise .7s cubic-bezier(.2, .8, .2, 1) both; }
+.screen-sold .screen-sold-cap { animation: soldstamp .6s cubic-bezier(.2, 1.4, .4, 1) both; }
+.screen-sold > .screen-sold-pic { animation-delay: .25s; }
+/* The painting is the centre of the screen; "SOLD" sits off its left edge, level with its middle. */
+.screen-sold-pic { position: relative; display: block; flex: none; line-height: 0; }
+.screen-sold-pic > .screen-sold-cap {
+  position: absolute; right: calc(100% + 2.4vw); top: 0; bottom: 0;
+  display: flex; align-items: center; white-space: nowrap; transform-origin: right center;
+  font-size: clamp(1.8rem, 4.2vw, 6.4rem); letter-spacing: .22em;
+}
+.screen-sold > .screen-sold-title { animation-delay: .45s; }
+.screen-sold > .screen-sold-price { animation: soldrise .7s cubic-bezier(.2, .8, .2, 1) .65s both, soldshine 3.2s linear 1.4s infinite; }
+.screen-sold > .screen-sold-who { animation-delay: .9s; }
+.screen-sold > .sold-sparks, .screen-sold > .screen-sold-close { animation: none; }
+@keyframes soldrise { from { opacity: 0; transform: translateY(3vh); } }
+@keyframes soldstamp { from { opacity: 0; transform: scale(2.2); letter-spacing: .8em; } }
+@keyframes soldshine { to { background-position: -200% 0; } }
+
+.screen-sold-cap {
+  margin: 0; font-size: clamp(1.1rem, 2.6vw, 3rem); font-weight: 800;
+  letter-spacing: .35em; text-transform: uppercase; color: var(--success-color);
+}
+/* The picture in a gold mount. Styled on the <img> itself, so nothing shows until it has loaded. */
+.screen-sold-img {
+  display: block; height: 40vh; width: auto; max-height: none; max-width: 44vw; object-fit: contain; border-radius: 18px;
+  padding: clamp(6px, .6vw, 12px);
+  background: linear-gradient(135deg, #efd68a, #c6ac43 45%, #8a6d1f 55%, #efd68a);
+  box-shadow: 0 1.5vh 6vh rgba(0, 0, 0, .55), 0 0 4vh rgba(232, 200, 106, .25);
+}
+.screen-sold-title {
+  margin: 0; font-size: clamp(1.6rem, 4.4vw, 6rem); line-height: 1.05; max-width: 90vw;
+}
+.screen-sold-price {
+  margin: 0; font-size: clamp(2.2rem, 6.5vw, 9rem); font-weight: 800; line-height: 1;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(100deg, #c6ac43 0%, #e8c86a 35%, #fff4cf 50%, #e8c86a 65%, #c6ac43 100%);
+  background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.screen-sold-who {
+  margin: 0; display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .5em;
+  font-size: clamp(1.1rem, 3vw, 4rem); font-weight: 600; color: var(--primary-hover);
+}
+.screen-sold-who .screen-table { font-size: .6em; }
+
+/* Closing it is for whoever runs the projector, not for the room: quiet until pointed at. */
+.screen-sold-close {
+  position: absolute; top: 1vh; right: 1vw; z-index: 2; min-width: 48px; min-height: 48px;
+  display: grid; place-items: center; border: 1px solid rgba(232, 200, 106, .3); border-radius: 50%;
+  background: rgba(26, 4, 7, .5); color: #e8c86a; cursor: pointer; opacity: .35; transition: opacity .2s;
+}
+.screen-sold-close:hover, .screen-sold-close:focus-visible { opacity: 1; }
+
+.sold-sparks { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.sold-sparks i {
+  position: absolute; top: -2vh; width: var(--s); height: var(--s); border-radius: 50%;
+  background: radial-gradient(circle, #fff4cf, #e8c86a 45%, rgba(198, 172, 67, 0) 70%);
+  animation: soldfall var(--t) linear var(--d) infinite; opacity: 0;
+}
+@keyframes soldfall {
+  0% { transform: translateY(0); opacity: 0; }
+  10% { opacity: .9; }
+  100% { transform: translateY(110vh) translateX(3vw); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .screen-sold > *, .screen-sold::before, .screen-sold-price { animation: none !important; }
+  .sold-sparks { display: none; }
+}
+
+/* ── The club palette ─────────────────────────────────────────────────────
+   A second, independent dimension to the theme: `data-palette` on <html> picks the colour family,
+   `data-theme` still picks light or dark within it. Everything in this stylesheet already paints
+   through the tokens above, so a palette is only a token block - no component CSS knows it exists.
+
+   Warm amber on deep maroon, with teal for "good" and the palette's own red for "wrong". The
+   figures come from the venue's colours: #fdb556 #51030d #2d7166 #ff3131 #c6ac43. Two of them are
+   used directly only where they have the contrast for it - #51030d is a background and a plate, not
+   text, and #2d7166 is a fill, with a lighter teal doing the talking on a dark ground.
+
+   The light-club block is the compound selector [data-theme][data-palette], so it outranks both the
+   light block and the dark-club block whichever order they land in, and it restates every token the
+   dark-club block sets. Keep the two lists in step when adding one. */
+:root[data-palette="club"] {
+  color-scheme: dark;
+  /* Gold is the accent and maroon is the room. The first attempt had this the wrong way round -
+     near-black surfaces with an amber highlight - which read as "dark theme with a warm tint"
+     rather than as the venue. The surfaces below are actual maroon, and the gold only ever lands
+     on type, edges and the things you press. */
+  --brand-1: #e8c86a;
+  --brand-2: #c6ac43;
+  --on-brand: #2a0509;            /* maroon type on a gold fill; white on gold is unreadable */
+  --bg: #2a0509;
+  --surface-color: #3a0a12;
+  --surface-2: #4a1019;
+  --surface-hover: #5c1722;
+  --border-color: #6b2530;
+  --primary-color: #d9bb5c;
+  --primary-hover: #efd68a;
+  --primary-soft: rgba(217, 187, 92, .15);
+  --brand-glow: rgba(217, 187, 92, .18);
+  --accent-line: rgba(217, 187, 92, .45);
+  --text-primary: #f7ead3;
+  --text-secondary: #d2b6a6;
+  --error-text: #ff8c8c;
+  --toast-bg: #5c0a12;
+  --toast-fg: #ffdede;
+  --row-hover: rgba(217, 187, 92, .06);
+  --code-bg: #1a0305;
+  /* Teal and red both have to clear 4.5:1 against a maroon ground, which the palette's own
+     #2d7166 and #ff3131 do not - so they are lifted here and kept at full strength in the soft
+     fills, where contrast is not being asked of them. */
+  --success-color: #6fc3b2;
+  --success-soft: rgba(45, 113, 102, .30);
+  --warn-color: #e8c86a;
+  --warn-soft: rgba(198, 172, 67, .20);
+  --error-color: #ff5a5a;
+  --error-soft: rgba(255, 49, 49, .18);
+}
+:root[data-theme="light"][data-palette="club"] {
+  color-scheme: light;
+  --brand-1: #e8c86a;
+  --brand-2: #c6ac43;
+  --on-brand: #2a0509;
+  --bg: #fdf6ec;
+  --surface-color: #ffffff;
+  --surface-2: #f6e8d4;
+  --surface-hover: #eeddc1;
+  --border-color: #d9bf9c;
+  /* In daylight the maroon is the ink and the gold is the paper, so they swap jobs. */
+  --primary-color: #7a0a16;
+  --primary-hover: #5c060f;
+  --primary-soft: rgba(122, 10, 22, .09);
+  --brand-glow: rgba(217, 187, 92, .35);
+  --accent-line: rgba(122, 10, 22, .38);
+  --text-primary: #2a1206;
+  --text-secondary: #6a4a36;
+  --error-text: #b3121b;
+  --toast-bg: #fdecec;
+  --toast-fg: #6d0813;
+  --row-hover: rgba(122, 10, 22, .05);
+  --code-bg: #2a1206;
+  --success-color: #1f5a51;
+  --success-soft: rgba(45, 113, 102, .13);
+  --warn-color: #7d6410;
+  --warn-soft: rgba(198, 172, 67, .25);
+  --error-color: #b3121b;
+  --error-soft: rgba(255, 49, 49, .10);
+}
+/* The wordmark is white lettering. On light grounds it gets a plate (see the light block above),
+   but the club brand gradient is gold - white on gold is unreadable - so the plate is the maroon. */
+:root[data-theme="light"][data-palette="club"] .brand-logo { background: linear-gradient(135deg, #51030d, #8d1020); }
+
+/* ── Choosing the look (club Settings) ───────────────────────────────────── */
+.look-row { display: flex; flex-wrap: wrap; gap: .6rem; margin: .1rem 0 .2rem; }
+.look-pick {
+  flex: 1 1 150px; display: flex; align-items: center; gap: .6rem; cursor: pointer;
+  background: var(--surface-2); border: 1px solid var(--border-color); border-radius: var(--radius-sm);
+  padding: .6rem .7rem; font-size: .9rem; font-weight: 600; color: var(--text-primary);
+  min-height: 46px;   /* a thumb, not a mouse: the audit holds every tappable thing to 44px */
+}
+.look-pick.on { border-color: var(--accent-line); background: var(--primary-soft); }
+.look-pick input { position: absolute; opacity: 0; pointer-events: none; }
+.look-swatch { flex: none; display: flex; border-radius: 6px; overflow: hidden; border: 1px solid var(--border-color); }
+.look-swatch i { display: block; width: 13px; height: 26px; }
+
+/* ── The lot's picture, admin side ───────────────────────────────────────── */
+.lot-photo-pick { margin-bottom: .6rem; }
+.lot-photo-strip { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .4rem; }
+.lot-photo-prev {
+  position: relative; flex: none; width: 76px; height: 76px; border-radius: 10px;
+  background: var(--surface-2); border: 1px solid var(--border-color); overflow: hidden;
+}
+.lot-photo-prev img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lot-photo-prev.is-empty {
+  display: grid; place-items: center; border-style: dashed; cursor: pointer;
+  color: var(--text-secondary);
+}
+/* The remove sits on the thumbnail, not beside it: with three of them in a row, a separate button
+   per picture is more furniture than the pictures. */
+.lot-photo-x {
+  position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; padding: 0;
+  display: grid; place-items: center; cursor: pointer;
+  background: rgba(0,0,0,.62); color: #fff; border: 0; border-radius: 50%;
+}
+.lot-photo-x:disabled { opacity: .5; cursor: default; }
+/* A lot that already has its picture says so, so the queue can be checked at a glance on the night. */
+.icon-btn.is-on { color: var(--primary-color); }
+@media (max-width: 640px) {
+  .lot-photo-pick { flex-direction: column; }
+}
+
+/* ── Raising your bid ────────────────────────────────────────────────────
+   Chips under the button, each one adding to the figure on it. Not a number pad and not a spinner:
+   in a dark room, on a phone held in one hand, the jump from the minimum to a serious figure
+   should be one thumb movement, and any combination should be reachable by tapping twice. */
+.bid-bumps { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .6rem; }
+.bid-bump {
+  flex: 1 1 44%; min-height: 48px; cursor: pointer;   /* four chips settle into a tidy 2x2 */
+  background: var(--surface-2); color: var(--primary-hover);
+  border: 1px solid var(--border-color); border-radius: var(--radius-sm);
+  font: inherit; font-weight: 700; font-size: 1rem;
+}
+.bid-bump:active { background: var(--primary-soft); }
+/* The way back, kept full width and quieter than the chips that cost money. */
+.bid-bump.is-reset { flex-basis: 100%; color: var(--text-secondary); font-weight: 600; font-size: .9rem; }
+.bid-bump.is-reset:disabled { opacity: .45; cursor: default; }
+
+/* ── The velvet ──────────────────────────────────────────────────────────
+   The venue's own texture, behind the two guest-facing surfaces. Shipped as WebP: the original is
+   a 1.6 MB PNG, and asking every phone on venue wifi to pull that down before the auction appears
+   would be the slowest thing on the page. It is a flat texture, so it compresses to about 18 KB
+   and loses nothing anyone will see from across a room.
+
+   `fixed` so the texture stays put while the page scrolls - a backdrop behaves like a wall, not
+   like wallpaper glued to the content. */
+.auction-velvet {
+  background-image: var(--velvet);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+/* On the projector the texture is the point, so it goes on undimmed and the type is gold. On a
+   phone it sits under small body text, which is the one place this look would cost legibility -
+   so there it keeps a scrim heavy enough to read through and light enough to still be velvet. */
+.bid-page.auction-velvet {
+  background-image: linear-gradient(rgba(26, 4, 7, .86), rgba(26, 4, 7, .93)), var(--velvet);
+}
+/* The guest's phone: the palace picture is made for a phone screen - an arch at the top, the palace
+   along the bottom, plain burgundy between for the content. It sits on a fixed layer of its own
+   rather than background-attachment: fixed, which iOS Safari ignores and would stretch the picture
+   down the whole length of the page. */
+.bid-page.auction-velvet { background: #2a0509; position: relative; isolation: isolate; }
+.bid-page.auction-velvet::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image: linear-gradient(rgba(20, 3, 6, .18), rgba(20, 3, 6, .38)), var(--velvet);
+  background-size: cover; background-position: center bottom; background-repeat: no-repeat;
+}
+/* AVIF is about a third of the WebP. Browsers that can pick by type get it; the rest keep the WebP. */
+@supports (background-image: image-set(url("x.avif") type("image/avif"))) {
+  .auction-velvet { background-image: var(--velvet-set); }
+  .bid-page.auction-velvet { background-image: none; }
+  .bid-page.auction-velvet::before { background-image: linear-gradient(rgba(20, 3, 6, .18), rgba(20, 3, 6, .38)), var(--velvet-set); }
+}
+
+/* ── The projector, in the venue's colours ───────────────────────────────
+   The screen always wears the velvet and always speaks in gold, whichever palette the machine it
+   was opened on happens to be set to. It is the one surface in the app that belongs to the room
+   rather than to the person holding the device. */
+.screen.auction-velvet { color: #f3e3c3; }
+.screen.auction-velvet .screen-lot-title,
+.screen.auction-velvet .screen-high strong,
+.screen.auction-velvet .screen-sold-title { color: #e8c86a; }
+.screen.auction-velvet .screen-sold-cap { color: #f7ead3; }
+.screen.auction-velvet .screen-lot-maker,
+.screen.auction-velvet .screen-bidder { color: #d9bb5c; }
+.screen.auction-velvet .screen-lot-desc,
+.screen.auction-velvet .screen-cap,
+.screen.auction-velvet .screen-next,
+.screen.auction-velvet .screen-hint { color: #d8c2ad; }
+/* The header was still speaking in the default palette's blue-grey, which on a
+   maroon wall reads as a bug rather than as a second colour. Everything the room looks at is
+   warm. */
+.screen.auction-velvet .screen-head,
+.screen.auction-velvet .screen-title,
+.screen.auction-velvet .screen-idle,
+.screen.auction-velvet .screen-next-title { color: #e8d7bd; }
+.screen.auction-velvet .muted { color: #c7ab92; }
+/* The table a bid came from, next to the name. A quiet outline, because it is an address and not
+   a person - "Rohit S. · T5" should read as one thing with the table second. */
+.screen-table {
+  display: inline-block; margin-left: .5em; padding: 0 .45em;
+  border: 1px solid currentColor; border-radius: 999px;
+  font-size: .62em; font-weight: 700; vertical-align: middle; opacity: .85;
+}
+
+/* ── A table asking for a waiter ─────────────────────────────────────────
+   The loudest thing on the tile, because a person is sitting there waiting. It pulses rather than
+   just colouring: across a busy floor plan a static tint on one tile among thirty is missable,
+   and this is the one state on this screen with somebody's patience attached to it. */
+.table-tile.is-calling { border-color: var(--warn-color); }
+.tt-calling {
+  display: flex; align-items: center; justify-content: center; gap: .35rem;
+  width: 100%; margin-bottom: .4rem; padding: .3rem .4rem; cursor: pointer;
+  min-height: 44px;   /* it is tapped, not just read - the audit holds targets to 44px */
+  background: var(--warn-color); color: #1b1203;
+  border-radius: 8px; font-size: .74rem; font-weight: 800; line-height: 1.2;
+  animation: ttcall 1.6s ease-in-out infinite;
+}
+@keyframes ttcall { 0%, 100% { opacity: 1; } 50% { opacity: .62; } }
+@media (prefers-reduced-motion: reduce) { .tt-calling { animation: none; } }
+.tt-calling.is-bill { background: #38bdf8; color: #04212f; }
+.tt-calling.is-topup { background: #4ade80; color: #052e12; }
+
+/* ── The result of a sale, on a guest's phone ─────────────────────────────────
+   Over everything, the venue's maroon and gold. The winner's version is the big screen's moment in
+   miniature; everyone else gets a short thank-you and the sale in one line. */
+.bid-result {
+  position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center;
+  padding: 1.2rem 1rem calc(1.2rem + env(safe-area-inset-bottom)); overflow: hidden; isolation: isolate;
+  background: radial-gradient(ellipse at 50% 35%, #5a1019 0%, #2a0509 62%, #1a0407 100%);
+  animation: resultin .35s ease-out both;
+}
+@keyframes resultin { from { opacity: 0; } }
+.bid-result-body {
+  width: 100%; max-width: 440px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: .55rem;
+}
+.bid-result-body > * { animation: soldrise .6s cubic-bezier(.2, .8, .2, 1) both; }
+.bid-result-body > :nth-child(2) { animation-delay: .15s; }
+.bid-result-body > :nth-child(3) { animation-delay: .3s; }
+.bid-result-body > :nth-child(4) { animation-delay: .45s; }
+.bid-result-body > :nth-child(5) { animation-delay: .6s; }
+.bid-result-body > :nth-child(6) { animation-delay: .75s; }
+.bid-result-body > .btn { margin-top: .8rem; animation-delay: .9s; }
+.bid-result-cap { margin: 0; font-weight: 800; letter-spacing: .32em; text-transform: uppercase; color: #f7ead3; font-size: .95rem; }
+.is-won .bid-result-cap { animation: soldstamp .6s cubic-bezier(.2, 1.4, .4, 1) both; }
+.bid-result-img {
+  display: block; max-width: 78vw; max-height: 34vh; object-fit: contain; border-radius: 14px; padding: 6px;
+  background: linear-gradient(135deg, #efd68a, #c6ac43 45%, #8a6d1f 55%, #efd68a);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
+}
+.bid-result-title { margin: 0; font-size: 1.45rem; line-height: 1.2; color: #e8c86a; }
+.bid-result-price {
+  margin: 0; font-size: 2.6rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums;
+  background: linear-gradient(100deg, #c6ac43 0%, #e8c86a 35%, #fff4cf 50%, #e8c86a 65%, #c6ac43 100%);
+  background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.is-won .bid-result-price { animation: soldrise .6s cubic-bezier(.2, .8, .2, 1) .45s both, soldshine 3.2s linear 1.2s infinite; }
+.bid-result-who { margin: 0; font-size: 1.25rem; font-weight: 700; color: #f7ead3; }
+.bid-result-note { margin: 0; font-size: .92rem; color: #d8c2ad; line-height: 1.45; }
+.bid-result-sold { margin: .4rem 0 0; font-size: .88rem; color: #c7ab92; }
+.bid-result-sold b { color: #e8c86a; }
+@media (prefers-reduced-motion: reduce) {
+  .bid-result, .bid-result-body > *, .is-won .bid-result-cap, .is-won .bid-result-price { animation: none !important; }
+  .bid-result .sold-sparks { display: none; }
+}
+
+/* ── The auction team's inbox ────────────────────────────────────────────── */
+.table-help { border-color: var(--warning-color, #e8c86a); }
+.table-help h3 { display: flex; align-items: center; gap: .45rem; margin: 0 0 .5rem; font-size: .98rem; }
+.table-help h3 + ul { margin-bottom: .8rem; }
+.help-calls, .help-problems { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .45rem; }
+.help-call {
+  display: flex; align-items: center; gap: .7rem; padding: .55rem .7rem; border-radius: var(--radius-sm);
+  background: var(--primary-soft); animation: idlepulse-bg 2s ease-in-out infinite;
+}
+@keyframes idlepulse-bg { 50% { filter: brightness(1.12); } }
+.help-table {
+  flex: none; min-width: 44px; min-height: 44px; display: grid; place-items: center; padding: 0 .4rem;
+  border-radius: 10px; background: var(--primary-color); color: var(--on-brand, #fff); font-weight: 800;
+}
+.help-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.help-text small { color: var(--text-secondary); }
+.help-call .btn { flex: none; }
+.help-problems li { display: flex; align-items: center; gap: .75rem; padding: .45rem 0; border-bottom: 1px solid var(--border-color); font-size: .86rem; }
+.help-problem-text { display: flex; flex-direction: column; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.help-resolve { flex: none; display: inline-flex; align-items: center; gap: .35rem; padding: .35rem .7rem; font-size: .8rem; white-space: nowrap; }
+.help-problem-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+.help-problem-actions:empty { display: none; }
+@media (max-width: 520px) {
+  .help-problems li { flex-direction: column; align-items: stretch; gap: .4rem; }
+  .help-resolve { align-self: flex-start; }
+}
+.help-problems small { color: var(--text-secondary); font-size: .74rem; }
+@media (prefers-reduced-motion: reduce) { .help-call { animation: none; } }
+
+/* ── The palace stage (audience screen) ─────────────────────────────────────
+   The picture has gold arches down both sides and a floor along the bottom, so everything on the
+   screen sits inside the arch and above the floor line. `cover` on a 16:9 projector is the picture
+   exactly; on anything else it trims evenly round the middle. */
+.screen.auction-stage {
+  position: relative; background-size: cover; background-position: center; background-attachment: scroll;
+  padding: 2.4vh 11vw 13vh;
+}
+.screen.auction-stage .screen-head { padding-top: .6vh; }
+
+/* The mirror ball (components/CrystalBall.jsx): hangs still from the top edge on its chain and
+   turns on its own axis in the spotlight; a few glints wink on the bright side. */
+.stage-orb {
+  position: absolute; top: 0; left: 50%; z-index: 0; pointer-events: none; transform: translateX(-50%);
+}
+.crystal-ball { display: flex; flex-direction: column; align-items: center; }
+.cb-chain { display: block; width: clamp(7px, .55vw, 12px); height: 6vh; margin-bottom: -2px; }
+.cb-ball {
+  display: block; width: clamp(46px, 4.4vw, 96px); height: auto; overflow: visible;
+  filter: drop-shadow(0 0 1.6vw rgba(232, 200, 106, .45)) drop-shadow(0 .4vw .6vw rgba(0, 0, 0, .45));
+}
+.cb-glint { transform-box: fill-box; transform-origin: center; opacity: 0; animation: cbglint 3.6s ease-in-out infinite; }
+@keyframes cbglint { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); } 40% { opacity: 1; transform: scale(1) rotate(25deg); } 60% { opacity: 0; transform: scale(.5) rotate(40deg); } }
+/* Everything else sits in front of the ornament. */
+.screen.auction-stage > :not(.stage-orb) { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .cb-glint { animation: none; }
+  .cb-glint { opacity: .8; }
+}
+/* The winner screen on the stage: start below the ball and finish above the floor line. */
+/* On the stage the painting keeps its full height - the room came to see it - and is held to
+   42vw wide so "SOLD" always has room beside it, inside the arches. */
+.screen.auction-stage .screen-sold { padding: 6vh 0 0; gap: 1.2vh; }
+.screen.auction-stage .screen-sold-img { height: 46vh; max-height: none; width: auto; max-width: 42vw; }
+.screen.auction-stage .screen-sold-title {
+  font-size: clamp(1.4rem, 3.2vw, 4.4rem);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.screen.auction-stage .screen-sold-price { font-size: clamp(2rem, 5vw, 7rem); }
+.screen.auction-stage .screen-sold-who { font-size: clamp(1rem, 2.4vw, 3.2rem); }
+
+/* Joining two tables: one big button per table that has someone at it. */
+.join-list { list-style: none; margin: 0 0 .8rem; padding: 0; display: flex; flex-direction: column; gap: .5rem; }
+.join-list .btn { display: flex; justify-content: space-between; align-items: center; gap: .8rem; text-align: left; }
+.join-list .btn .muted { font-size: .82rem; font-weight: 500; }
+
+/* The floor layout and the new-table form. */
+.form-row { margin-bottom: .9rem; }
+.layout-lounge { border: 1px solid var(--border-color); border-radius: 12px; padding: .6rem .8rem .3rem; margin: 0 0 .8rem; }
+.layout-lounge legend { padding: 0 .4rem; font-weight: 700; color: var(--primary-hover); }
+.layout-prefix { display: flex; align-items: center; gap: .6rem; font-size: .82rem; color: var(--text-secondary); margin-bottom: .4rem; }
+.layout-prefix .input { width: 5.5rem; text-transform: uppercase; }
+.layout-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .2rem .8rem; padding: .35rem 0; border-top: 1px solid var(--border-color); }
+.layout-size { font-weight: 600; }
+.layout-stepper { display: inline-flex; align-items: center; gap: .3rem; }
+.layout-stepper .input { width: 4.2rem; text-align: center; }
+.layout-stepper .icon-btn { font-size: 1.2rem; font-weight: 700; }
+.layout-have { grid-column: 1 / -1; font-size: .78rem; }
+.lounge-pick { display: inline-block; width: auto; margin-left: .5rem; padding: .15rem .4rem; font-size: .78rem; min-height: 0; }
+
+/* The floor's two levels. Big, because switching lounge is what a waiter does walking upstairs. */
+.lounge-tabs { display: flex; gap: .4rem; overflow-x: auto; margin: .2rem 0 .6rem; scrollbar-width: none; }
+.lounge-tabs button {
+  flex: 1 0 auto; display: flex; flex-direction: column; align-items: flex-start; gap: .1rem; min-height: 52px;
+  padding: .45rem .9rem; border-radius: 12px; border: 1px solid var(--border-color);
+  background: var(--surface-color); color: var(--text-primary); font: inherit; cursor: pointer; text-align: left;
+}
+.lounge-tabs button small { color: var(--text-secondary); font-size: .74rem; }
+.lounge-tabs button.on { border-color: var(--primary-color); background: var(--primary-soft); }
+.lounge-tabs button.on b { color: var(--primary-hover); }
+
+/* Silver and Gold. The colours are the cards' own, so a waiter can match the plastic in the guest's hand. */
+.tier-dot { display: inline-block; width: .62em; height: .62em; border-radius: 50%; margin-right: .35em; vertical-align: .05em; flex: none; }
+.tier-dot.tier-silver, .tier-silver .tier-dot { background: linear-gradient(135deg, #f4f6f8, #9aa3ad); box-shadow: 0 0 0 1px rgba(255, 255, 255, .25); }
+.tier-dot.tier-gold, .tier-gold .tier-dot { background: linear-gradient(135deg, #f7e08f, #b8922a); box-shadow: 0 0 0 1px rgba(255, 230, 150, .3); }
+.tier-pick { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-bottom: .7rem; width: 100%; }
+.tier-opt {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: .5rem; text-align: left;
+  padding: .55rem .7rem; min-height: 52px; border-radius: 12px; border: 1px solid var(--border-color);
+  background: var(--surface-color); color: var(--text-primary); font: inherit; cursor: pointer;
+}
+.tier-opt .tier-dot { grid-row: span 2; width: 1rem; height: 1rem; margin: 0; }
+.tier-opt small { color: var(--text-secondary); font-size: .74rem; }
+.tier-opt.on.tier-silver { border-color: #c9d0d7; box-shadow: inset 0 0 0 1px #c9d0d7; }
+.tier-opt.on.tier-gold { border-color: #e0bd55; box-shadow: inset 0 0 0 1px #e0bd55; }
+.tier-chip {
+  display: inline-flex; align-items: center; padding: .1rem .55rem; border-radius: 999px; font-size: .74rem; font-weight: 700;
+  border: 1px solid var(--border-color); background: transparent; color: var(--text-secondary); font-family: inherit; cursor: pointer;
+}
+span.tier-chip { cursor: default; }
+.tier-chip.on.tier-silver { color: #1d2227; background: linear-gradient(135deg, #f4f6f8, #aab2bb); border-color: transparent; }
+.tier-chip.on.tier-gold { color: #2a1d02; background: linear-gradient(135deg, #f7e08f, #c49a2c); border-color: transparent; }
+.tier-switch { display: inline-flex; gap: .25rem; }
+.tier-amounts { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.tier-amounts label { display: flex; align-items: center; }
+@media (max-width: 420px) { .tier-amounts { grid-template-columns: 1fr; } }
+
+.seat-gold { display: flex; align-items: flex-start; gap: .4rem; font-size: .8rem; color: var(--text-secondary); margin: 0 0 .7rem; }
+.seat-gold .tier-dot { margin-top: .25rem; width: .8rem; height: .8rem; }
+.tier-chip:disabled { opacity: .4; cursor: not-allowed; }
+
+/* Silver to Gold at the till */
+.upgrade-gold { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin: .6rem 0; }
+.upgrade-gold .btn-gold { color: #2a1d02; background: linear-gradient(135deg, #f7e08f, #c49a2c); border: 0; }
+.upgrade-gold .btn-gold:hover:not(:disabled) { filter: brightness(1.06); }
+.upgrade-gold.compact { margin: .4rem 0 0; }
+
+/* ── The card list ─────────────────────────────────────────────────────── */
+.cardlist { display: grid; gap: 1rem; }
+.cl-status { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; border-left: 4px solid #d97706; }
+.cl-status.is-on { border-left-color: #16a34a; }
+.cl-status-icon { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: rgba(217, 119, 6, .15); color: #f59e0b; flex: none; }
+.cl-status.is-on .cl-status-icon { background: rgba(22, 163, 74, .15); color: #22c55e; }
+.cl-status-text { flex: 1 1 240px; min-width: 0; }
+.cl-status-text h2 { margin: 0 0 .25rem; font-size: 1.1rem; }
+.cl-status-text p { margin: 0; font-size: .9rem; }
+.cl-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; margin-bottom: .6rem; }
+.cl-head .club-sub { margin: 0; }
+.cl-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+.cl-steps { margin: 0 0 1rem; padding-left: 1.3rem; display: grid; gap: .35rem; font-size: .92rem; }
+.cl-pick { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.cl-paste { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical; min-height: 6rem; margin-bottom: .7rem; }
+.cl-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .6rem; margin: .8rem 0; }
+.cl-counts > div { padding: .7rem .8rem; border-radius: 12px; background: var(--surface-2, rgba(255,255,255,.04)); border: 1px solid var(--border-color, rgba(255,255,255,.08)); }
+.cl-counts dt { font-size: .78rem; color: var(--text-secondary); }
+.cl-counts dd { margin: .15rem 0 0; font-size: 1.4rem; font-weight: 800; }
+.cl-counts .good dd { color: #22c55e; }
+.cl-counts .bad dd { color: #f87171; }
+.cl-sample { font-size: .82rem; word-break: break-all; }
+.cl-confirm { display: flex; gap: .6rem; justify-content: flex-end; flex-wrap: wrap; margin-top: .8rem; }
+.cl-list { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .35rem; }
+.cl-list li { display: flex; align-items: center; gap: .6rem; padding: .45rem .6rem; border-radius: 10px; background: var(--surface-2, rgba(255,255,255,.03)); }
+.cl-code { flex: 1; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; overflow-wrap: anywhere; }
+.cl-chip { font-size: .75rem; }
+.cl-chip.good { color: #22c55e; border-color: rgba(34, 197, 94, .4); }
+.cl-count { font-size: .82rem; margin-top: .6rem; }
+.cl-empty { margin: .8rem 0 0; }
+.cl-open { justify-content: center; }
+.bid-page .chip-btn { min-height: 44px; padding-inline: 1rem; }  /* a thumb in a dark room */
+.bid-services { display: grid; gap: .55rem; margin-top: .4rem; }
+.bid-services h3 { margin: .4rem 0 0; font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text-secondary); }
+.bid-services .bid-service { margin: 0; }
+.till-requests { border-left: 4px solid #4ade80; }
+.till-requests h3 { display: flex; align-items: center; gap: .4rem; margin-top: 0; }
+.till-requests ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.till-requests li { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+
+/* Guest page buttons: one gold call to action, the rest quieter. */
+.btn-gold { color: #2a1d02; background: linear-gradient(135deg, #f7e08f, #c49a2c); border: 0; font-weight: 800; box-shadow: 0 6px 18px rgba(196, 154, 44, .25); }
+.btn-gold:hover:not(:disabled) { filter: brightness(1.06); }
+.btn-outline { background: transparent; color: #e8c86a; border: 1px solid rgba(232, 200, 106, .55); }
+.btn-outline:hover:not(:disabled) { background: rgba(232, 200, 106, .08); }
+
+/* "The auction is about to start": a bell that rings now and then - enough to catch an eye, not
+   enough to nag - and a little more gold on the card. */
+.bid-idle.is-soon { border-color: rgba(232, 200, 106, .6); background: rgba(42, 5, 9, .72); box-shadow: 0 0 24px rgba(232, 200, 106, .12); }
+.bid-bell { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: #f7e08f;
+  background: rgba(232, 200, 106, .14); transform-origin: 50% 8%; animation: bellring 3.2s ease-in-out infinite; }
+@keyframes bellring {
+  0%, 70%, 100% { transform: rotate(0); }
+  74% { transform: rotate(14deg); } 78% { transform: rotate(-12deg); } 82% { transform: rotate(9deg); }
+  86% { transform: rotate(-6deg); } 90% { transform: rotate(3deg); } 94% { transform: rotate(0); }
+}
+@media (prefers-reduced-motion: reduce) { .bid-bell { animation: none; } }
+.bid-page.auction-velvet .bid-head { text-shadow: 0 1px 6px rgba(20, 3, 6, .9), 0 0 2px rgba(20, 3, 6, .9); }
+.bid-page .btn-outline { background: rgba(26, 4, 7, .45); }

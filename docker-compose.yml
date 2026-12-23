@@ -1,0 +1,24 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: ./backend/.env
+    environment:
+      NODE_ENV: production
+    ports:
+      - "3001:3001"
+
+  # Automatic HTTPS (Let's Encrypt). Camera scanning REQUIRES https on phones.
+  # Start with:  DOMAIN=scan.example.com docker compose --profile https up -d
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["https"]
+    restart: unless-stopped
+    depends_on: [app]
+    ports: ["80:80", "443:443"]
+    command: caddy reverse-proxy --from ${DOMAIN:?set DOMAIN} --to app:3001
+    volumes:
+      - caddy_data:/data
+
+volumes:
+  caddy_data:

@@ -1,0 +1,9 @@
+# {$DOMAIN} comes from .env (e.g. 139-59-1-2.sslip.io or scan.yourdomain.com). HTTPS certificates are automatic.
+{$DOMAIN} {
+	encode zstd gzip
+
+	# flush_interval -1 = send live-stream (SSE) messages immediately instead of buffering them.
+	reverse_proxy app:3001 {
+		flush_interval -1
+	}
+}

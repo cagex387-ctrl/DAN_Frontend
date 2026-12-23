@@ -1,27 +1,38 @@
 {
   "name": "dan-backend",
   "version": "1.0.0",
-  "description": "DAN App — Gate Scanner Backend API",
+  "description": "DAN App \u2014 Gate Scanner Backend API",
   "main": "src/index.js",
   "type": "module",
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.0.0"
   },
   "scripts": {
     "start": "node src/index.js",
-    "dev": "nodemon src/index.js"
+    "dev": "nodemon src/index.js",
+    "lint": "eslint src test",
+    "test": "node test/club-money.check.mjs && node test/club-access.check.mjs && node test/picture.check.mjs",
+    "test:db": "node --test test/club-db.e2e.mjs test/club-sessions.e2e.mjs test/club-auction.e2e.mjs",
+    "test:api": "node --test test/club-users.e2e.mjs test/club-authz.e2e.mjs test/club-alerts.e2e.mjs test/club-auction-api.e2e.mjs test/club-bar-card.e2e.mjs test/club-card-tiers.e2e.mjs test/club-card-list.e2e.mjs",
+    "test:all": "npm run test && npm run test:db && npm run test:api"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.4",
     "bcryptjs": "^2.4.3",
+    "compression": "^1.8.2",
     "cors": "^2.8.5",
     "csv-parse": "^5.5.6",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
+    "express-rate-limit": "^8.7.0",
+    "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.2",
     "multer": "^1.4.5-lts.1"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.14.0",
     "nodemon": "^3.1.9"
   }
 }

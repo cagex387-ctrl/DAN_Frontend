@@ -1,199 +1,100 @@
-import { useState, useEffect } from 'react';
-import { supabase } from '../lib/supabase';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import { api } from '../lib/api';
+import Icon from '../components/Icon';
+import { EventBanner } from '../components/EventLogo';
+import ConflictBanner from '../components/ConflictBanner';
+import Ring from '../components/Ring';
+import { Link } from 'react-router-dom';
+import { canAdminEvent, canScanEvent } from '../lib/roles';
+import { useEvents, useSelectedEvent } from '../contexts/eventsContext';
+import EventPicker from '../components/EventPicker';
+import { LoadError } from '../components/LoadState';
+
+const POLL_MS = 3000;
 
 export default function DashboardView() {
   const { user } = useAuth();
-  const [events, setEvents] = useState([]);
-  const [selectedEvent, setSelectedEvent] = useState(null);
-  const [stats, setStats] = useState({ total: 0, checkedIn: 0, remaining: 0 });
-  const [recentScans, setRecentScans] = useState([]);
+  const { events: allEvents, status: eventsStatus, error: eventsError, reload } = useEvents();
+  const events = useMemo(() => allEvents.filter((e) => canScanEvent(user, e.id)), [allEvents, user]);
+  const [eventId, setEventId] = useSelectedEvent(events);
+  const [stats, setStats] = useState(null);
+  const [error, setError] = useState('');
 
-  useEffect(() => {
-    const fetchEvents = async () => {
-      const res = await fetch(`${import.meta.env.VITE_API_URL}/api/events`, {
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
-      });
-      const data = await res.json();
-      if (data.events) {
-        setEvents(data.events);
-        
-        let targetEventId = null;
-        if (user?.role === 'scanner' && user?.assignedEventId) {
-          targetEventId = user.assignedEventId;
-        } else if (data.events.length > 0) {
-          targetEventId = data.events[0].id;
-        }
-
-        if (targetEventId) {
-          loadEventData(targetEventId);
-        }
-      }
-    };
-    fetchEvents();
-  }, [user]);
-
-  const loadEventData = async (eventId) => {
-    const res = await fetch(`${import.meta.env.VITE_API_URL}/api/events/${eventId}`, {
-      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
-    });
-    const data = await res.json();
-    
-    if (data.event) {
-      setSelectedEvent(data.event);
-      const total = data.event.tickets.length;
-      const checkedIn = data.event.tickets.filter(t => t.checked_in).length;
-      setStats({ total, checkedIn, remaining: total - checkedIn });
-      setRecentScans(
-        data.event.tickets
-          .filter(t => t.checked_in && t.checked_in_at)
-          .sort((a, b) => new Date(b.checked_in_at) - new Date(a.checked_in_at))
-          .slice(0, 10)
-      );
+  const load = useCallback(async (id, signal) => {
+    try {
+      setStats(await api.get(`/api/events/${id}/stats`, { signal }));
+      setError('');
+    } catch (e) {
+      if (!signal?.aborted) setError(e.message);
     }
-  };
+  }, []);
 
+  // Poll the lightweight stats endpoint; pause while the tab is hidden.
   useEffect(() => {
-    if (!selectedEvent) return;
-    const channel = supabase
-      .channel('ticket-updates')
-      .on(
-        'postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'tickets', filter: `event_id=eq.${selectedEvent.id}` },
-        (payload) => {
-          const updatedTicket = payload.new;
-          if (updatedTicket.checked_in) {
-            setStats(prev => ({ ...prev, checkedIn: prev.checkedIn + 1, remaining: prev.remaining - 1 }));
-            setRecentScans(prev => [updatedTicket, ...prev].slice(0, 10));
-          }
-        }
-      )
-      .subscribe();
+    if (!eventId) return;
+    const ctrl = new AbortController();
+    load(eventId, ctrl.signal);
+    const t = setInterval(() => { if (!document.hidden) load(eventId, ctrl.signal); }, POLL_MS);
+    const onVisible = () => { if (!document.hidden) load(eventId, ctrl.signal); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { ctrl.abort(); clearInterval(t); document.removeEventListener('visibilitychange', onVisible); };
+  }, [eventId, load]);
 
-    return () => supabase.removeChannel(channel);
-  }, [selectedEvent]);
-
-  const progressPercent = stats.total > 0 ? (stats.checkedIn / stats.total) * 100 : 0;
+  const cur = stats?.event?.id === eventId ? stats : null;
+  // Progress counts people (a Couple ticket = 2, Family = 4), falling back to tickets for events without types.
+  const pct = cur?.peopleTotal > 0 ? (cur.peopleIn / cur.peopleTotal) * 100 : 0;
+  const isEventAdmin = !!eventId && canAdminEvent(user, eventId);
 
   return (
-    <div style={{ padding: '3rem 2rem', maxWidth: '1200px', margin: '0 auto', width: '100%' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '3rem' }}>
+    <div className="page">
+      <div className="page-head">
         <div>
-          <h1 style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }} className="text-gradient">Command Center</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>Real-time gate analytics and insights.</p>
+          <h1 className="page-title">Live dashboard</h1>
+          <p className="muted"><span className="live-dot" />Updates every {POLL_MS / 1000}s{cur ? ` · ${cur.event.name}` : ''}</p>
         </div>
-        {user?.role === 'admin' ? (
-          <select 
-            className="input glass" 
-            style={{ width: '300px', marginBottom: 0, borderColor: 'var(--border-color)' }}
-            value={selectedEvent?.id || ''}
-            onChange={(e) => loadEventData(e.target.value)}
-          >
-            <option value="">Select an event...</option>
-            {events.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
-          </select>
-        ) : (
-          <div style={{ color: 'var(--primary-color)', fontWeight: 600, fontSize: '1.25rem' }}>
-            {selectedEvent?.name || 'Loading Event...'}
-          </div>
+        {isEventAdmin && (
+          <Link className="btn btn-secondary" to={`/tv/${eventId}`}><Icon name="monitor" size={16} />TV mode</Link>
         )}
+        <EventPicker events={events} value={eventId} onChange={setEventId} className="input select-lg" />
       </div>
 
-      {!selectedEvent ? (
-        <div className="card glass" style={{ textAlign: 'center', padding: '4rem' }}>
-          <p style={{ color: 'var(--text-secondary)' }}>Please select an event to view analytics.</p>
-        </div>
+      {isEventAdmin && <ConflictBanner eventId={eventId} />}
+      {eventsStatus === 'error' && <LoadError what="your events" message={eventsError} onRetry={reload} />}
+
+      {error && <div className="alert alert-error" role="alert"><Icon name="alert" size={16} />{error}</div>}
+
+      {cur && <div className="card" style={{ padding: 0, marginBottom: '1rem', overflow: 'hidden' }}><EventBanner event={{ ...cur.event, logo_url: events.find((e) => e.id === eventId)?.logo_url }} /></div>}
+
+      {!cur ? (
+        <div className="card empty">{eventId ? 'Loading…' : 'Select an event to see live numbers.'}</div>
       ) : (
         <>
-          {/* Progress Bar */}
-          <div style={{ marginBottom: '3rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem', fontWeight: 600 }}>
-              <span style={{ color: 'var(--text-secondary)' }}>Event Capacity Fill</span>
-              <span className="text-gradient">{Math.round(progressPercent)}%</span>
-            </div>
-            <div style={{ height: '0.5rem', backgroundColor: 'var(--surface-color)', borderRadius: '1rem', overflow: 'hidden' }}>
-              <div style={{ 
-                height: '100%', 
-                width: `${progressPercent}%`, 
-                background: 'linear-gradient(90deg, var(--primary-color) 0%, #4f46e5 100%)',
-                transition: 'width 1s cubic-bezier(0.4, 0, 0.2, 1)',
-                boxShadow: '0 0 10px var(--primary-glow)'
-              }}></div>
+          <div className="dash-top">
+            <div className="card ring-card"><Ring pct={pct} /><div className="muted">checked in</div></div>
+            <div className="kpis">
+              <div className="card kpi kpi-ok"><Icon name="users" /><span className="kpi-label">People admitted</span><span className="stat">{cur.peopleIn}<small> / {cur.peopleTotal}</small></span></div>
+              <div className="card kpi"><Icon name="calendar" /><span className="kpi-label">People today</span><span className="stat">{cur.peopleToday}</span></div>
+              <div className="card kpi kpi-warn"><Icon name="ticket" /><span className="kpi-label">Tickets used</span><span className="stat">{cur.checkedIn}<small> / {cur.total}</small></span></div>
             </div>
           </div>
 
-          {/* Stats Grid */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '2rem', marginBottom: '3rem' }}>
-            <div className="card glass" style={{ borderTop: '4px solid var(--border-color)' }}>
-              <div style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.5rem' }}>Total Tickets</div>
-              <div style={{ fontSize: '3.5rem', fontWeight: '700', lineHeight: 1 }}>{stats.total}</div>
-            </div>
-            
-            <div className="card glass" style={{ borderTop: '4px solid var(--success-color)', position: 'relative', overflow: 'hidden' }}>
-              <div style={{ position: 'absolute', top: '-50px', right: '-50px', width: '150px', height: '150px', background: 'var(--success-glow)', filter: 'blur(40px)', borderRadius: '50%' }}></div>
-              <div style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.5rem' }}>Checked In</div>
-              <div style={{ fontSize: '3.5rem', fontWeight: '700', lineHeight: 1, color: 'var(--text-primary)' }}>{stats.checkedIn}</div>
-            </div>
-            
-            <div className="card glass" style={{ borderTop: '4px solid var(--primary-color)' }}>
-              <div style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.5rem' }}>Remaining</div>
-              <div style={{ fontSize: '3.5rem', fontWeight: '700', lineHeight: 1 }}>{stats.remaining}</div>
-            </div>
-          </div>
-
-          {/* Live Feed */}
-          <div className="card glass">
-            <h3 style={{ marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-              <span style={{ display: 'inline-block', width: '10px', height: '10px', backgroundColor: 'var(--success-color)', borderRadius: '50%', boxShadow: '0 0 10px var(--success-color)', animation: 'flash-success 2s infinite' }}></span>
-              Live Scan Feed
-            </h3>
-            
-            {recentScans.length === 0 ? (
-              <div style={{ color: 'var(--text-secondary)', padding: '2rem 0', textAlign: 'center' }}>No scans yet.</div>
+          <div className="card">
+            <h2 className="card-title">Latest scans</h2>
+            {cur.recent.length === 0 ? (
+              <div className="empty">No scans yet.</div>
             ) : (
-              <div style={{ overflowX: 'auto' }}>
-                <table style={{ width: '100%', textAlign: 'left', borderCollapse: 'collapse', whiteSpace: 'nowrap' }}>
-                  <thead>
-                    <tr style={{ borderBottom: '1px solid var(--border-color)', color: 'var(--text-secondary)' }}>
-                      <th style={{ padding: '1rem 0.5rem', fontWeight: 500 }}>Time</th>
-                      <th style={{ padding: '1rem 0.5rem', fontWeight: 500 }}>Attendee</th>
-                      <th style={{ padding: '1rem 0.5rem', fontWeight: 500 }}>Ticket</th>
-                      <th style={{ padding: '1rem 0.5rem', fontWeight: 500 }}>Gate</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {recentScans.map((scan, index) => (
-                      <tr 
-                        key={scan.id} 
-                        style={{ 
-                          borderBottom: '1px solid rgba(255,255,255,0.05)',
-                          animation: index === 0 ? 'flash-success 1s ease-out' : 'none',
-                          transition: 'background-color 0.2s'
-                        }}
-                      >
-                        <td style={{ padding: '1rem 0.5rem', color: 'var(--text-secondary)' }}>
-                          {new Date(scan.checked_in_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
-                        </td>
-                        <td style={{ padding: '1rem 0.5rem', fontWeight: 600 }}>{scan.attendee_name || 'Unknown'}</td>
-                        <td style={{ padding: '1rem 0.5rem' }}>
-                          <span style={{ 
-                            background: 'rgba(99, 102, 241, 0.1)', 
-                            color: 'var(--primary-color)',
-                            border: '1px solid rgba(99, 102, 241, 0.2)',
-                            padding: '0.25rem 0.75rem', 
-                            borderRadius: '100px',
-                            fontSize: '0.75rem',
-                            fontWeight: 600
-                          }}>
-                            {scan.ticket_type}
-                          </span>
-                        </td>
-                        <td style={{ padding: '1rem 0.5rem', color: 'var(--text-secondary)' }}>{scan.checked_in_by}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <ul className="feed">
+                {cur.recent.map((s) => (
+                  <li key={s.id}>
+                    <span className="avatar">{(s.attendee_name || '?').slice(0, 1).toUpperCase()}</span>
+                    <span className="feed-main"><b>{s.attendee_name || 'Unknown'}</b><small>{s.ticket_code} · {s.checked_in_by}</small></span>
+                    {s.people > 1 && <span className="badge" style={{ background: 'var(--success-soft)', color: 'var(--success-color)' }}>+{s.people}</span>}
+                    <span className="badge">{s.ticket_type}</span>
+                    <time className="muted">{new Date(s.checked_in_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</time>
+                  </li>
+                ))}
+              </ul>
             )}
           </div>
         </>

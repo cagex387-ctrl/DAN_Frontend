@@ -1,0 +1,28 @@
+# Render.com Blueprint — backend API only (frontend lives on Netlify).
+# For a single all-in-one service instead, see DEPLOYMENT.md (Dockerfile option).
+services:
+  - type: web
+    name: dan-backend
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: FRONTEND_ORIGIN
+        sync: false   # your Netlify URL, e.g. https://dan-scanner.netlify.app (no trailing slash)
+      - key: JWT_SECRET
+        generateValue: true

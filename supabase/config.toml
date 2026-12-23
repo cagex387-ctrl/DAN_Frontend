@@ -1,0 +1,5 @@
+# Minimal Supabase CLI config. Link with: npx supabase link --project-ref zjifiiirwlcllzxrbrbt
+project_id = "dan-app"
+
+[db]
+major_version = 15

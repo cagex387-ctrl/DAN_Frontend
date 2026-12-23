@@ -1,83 +1,68 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import Icon from '../components/Icon';
+import Brand from '../components/Brand';
+import InstallButton from '../components/InstallButton';
+import ThemeToggle from '../components/ThemeToggle';
 
 export default function LoginView() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [show, setShow] = useState(false);
   const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-  
-  const { login } = useAuth();
+  const [busy, setBusy] = useState(false);
+
+  const { user, login } = useAuth();
   const navigate = useNavigate();
+
+  if (user) return <Navigate to="/" replace />;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (busy) return;
     setError('');
-    setLoading(true);
-
+    setBusy(true);
     try {
-      await login(username, password);
-      navigate('/'); // Route guard will redirect to appropriate page
+      await login(username.trim(), password);
+      navigate('/', { replace: true });
     } catch (err) {
       setError(err.message);
-    } finally {
-      setLoading(false);
+      setBusy(false);
     }
   };
 
   return (
-    <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
-      <div className="card glass" style={{ width: '100%', maxWidth: '400px' }}>
-        <h2 style={{ textAlign: 'center', marginBottom: '2rem', color: 'var(--primary-color)' }}>
-          DAN App Login
-        </h2>
-        
-        {error && (
-          <div style={{ backgroundColor: 'rgba(239, 68, 68, 0.2)', color: 'var(--error-color)', padding: '0.75rem', borderRadius: '0.5rem', marginBottom: '1rem', textAlign: 'center' }}>
-            {error}
-          </div>
-        )}
+    <div className="login-wrap">
+      <div className="login-theme"><ThemeToggle className="icon-btn" /></div>
+      <div className="login-card">
+        <div className="login-brand">
+          <Brand className="" />
+          <p>Gate Scanner · Sign in to continue</p>
+        </div>
+
+        <div className="login-body">
+        {error && <div className="alert alert-error" role="alert"><Icon name="alert" size={16} />{error}</div>}
 
         <form onSubmit={handleSubmit}>
-          <div>
-            <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
-              Username
-            </label>
-            <input
-              type="text"
-              className="input"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              required
-              autoFocus
-            />
-          </div>
-          
-          <div>
-            <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
-              Password
-            </label>
-            <input
-              type="password"
-              className="input"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
+          <label htmlFor="username" className="label">Username</label>
+          <input id="username" className="input" value={username} onChange={(e) => setUsername(e.target.value)}
+            required autoFocus autoComplete="username" autoCapitalize="none" spellCheck={false} />
+
+          <label htmlFor="password" className="label">Password</label>
+          <div className="input-group">
+            <input id="password" type={show ? 'text' : 'password'} className="input" value={password}
+              onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
+            <button type="button" className="input-addon" onClick={() => setShow((s) => !s)} aria-label={show ? 'Hide password' : 'Show password'}>
+              <Icon name={show ? 'eyeOff' : 'eye'} />
+            </button>
           </div>
 
-          <button type="submit" className="btn" style={{ width: '100%', marginTop: '1rem' }} disabled={loading}>
-            {loading ? 'Logging in...' : 'Log In'}
+          <button type="submit" className="btn btn-lg btn-block" disabled={busy}>
+            {busy ? <><span className="spinner" />Signing in…</> : 'Sign in'}
           </button>
+          <div style={{ marginTop: '.75rem' }}><InstallButton /></div>
         </form>
-
-        <div style={{ marginTop: '2rem', fontSize: '0.875rem', color: 'var(--text-secondary)', textAlign: 'center' }}>
-          <p>Demo Accounts:</p>
-          <ul style={{ listStyle: 'none', padding: 0 }}>
-            <li>Admin: admin / admin123</li>
-            <li>Scanner: gate1 / gate123</li>
-          </ul>
         </div>
       </div>
     </div>

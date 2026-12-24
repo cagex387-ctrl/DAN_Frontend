@@ -11,10 +11,10 @@ import { OfflineBanner, UpdateBar } from './components/StatusBars';
 import ProtectedRoute from './components/ProtectedRoute';
 import Layout from './components/Layout';
 import LoginView from './views/LoginView';
-import { homePath } from './lib/roles';
 import AccountView from './views/AccountView';
 
 // Route-level code splitting: the camera library and admin tools only load when needed.
+const LandingView = lazy(() => import('./views/LandingView'));
 const ScannerView = lazy(() => import('./views/ScannerView'));
 const DashboardView = lazy(() => import('./views/DashboardView'));
 const HistoryView = lazy(() => import('./views/HistoryView'));
@@ -34,11 +34,6 @@ function PaletteFollowsRoute() {
   return null;
 }
 
-function Home() {
-  const { user } = useAuth();
-  return <Navigate to={user ? homePath(user) : '/login'} replace />;
-}
-
 export default function App() {
   return (
     <AuthProvider>
@@ -53,6 +48,7 @@ export default function App() {
         <OfflineBanner />
         <Suspense fallback={<div className="page-loading">Loading…</div>}>
           <Routes>
+            <Route path="/" element={<LandingView />} />
             <Route path="/login" element={<LoginView />} />
             <Route path="/tv/:eventId" element={<ProtectedRoute allowedRoles={['admin']}><TvView /></ProtectedRoute>} />
             {/* The auction's big screen: outside <Layout> for the same reason /tv is - every pixel
@@ -64,8 +60,7 @@ export default function App() {
                 the bidder. It holds its own token (lib/bid.js) so it cannot disturb a staff
                 session on the same phone. */}
             <Route path="/bid/:tableToken" element={<BidView />} />
-            <Route path="/" element={<Layout />}>
-              <Route index element={<Home />} />
+            <Route element={<Layout />}>
               <Route path="scan" element={<ProtectedRoute allowedRoles={['admin', 'scanner']}><ScannerView /></ProtectedRoute>} />
               <Route path="dashboard" element={<ProtectedRoute allowedRoles={['admin', 'scanner']}><DashboardView /></ProtectedRoute>} />
               <Route path="history" element={<ProtectedRoute allowedRoles={['admin', 'scanner']}><HistoryView /></ProtectedRoute>} />

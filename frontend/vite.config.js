@@ -45,8 +45,8 @@ export default defineConfig({
         theme_color: '#060d14',
         background_color: '#060d14',
         display: 'standalone',
-        start_url: '/',
-        id: '/',
+        start_url: '/login',
+        id: '/login',
         scope: '/',
         icons: [
           { src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

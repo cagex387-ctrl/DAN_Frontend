@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { homePath } from '../lib/roles';
 import Icon from '../components/Icon';
 import Brand from '../components/Brand';
 import InstallButton from '../components/InstallButton';
@@ -16,7 +17,7 @@ export default function LoginView() {
   const { user, login } = useAuth();
   const navigate = useNavigate();
 
-  if (user) return <Navigate to="/" replace />;
+  if (user) return <Navigate to={homePath(user)} replace />;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -24,8 +25,8 @@ export default function LoginView() {
     setError('');
     setBusy(true);
     try {
-      await login(username.trim(), password);
-      navigate('/', { replace: true });
+      const loggedInUser = await login(username.trim(), password);
+      navigate(homePath(loggedInUser), { replace: true });
     } catch (err) {
       setError(err.message);
       setBusy(false);

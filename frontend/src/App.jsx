@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { applyTheme, getTheme } from './lib/theme';
-import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { AuthProvider } from './contexts/AuthContext';
 import { ConflictsProvider } from './contexts/ConflictsContext';
 import DialogProvider from './components/DialogProvider';
 import ToastProvider from './components/ToastProvider';

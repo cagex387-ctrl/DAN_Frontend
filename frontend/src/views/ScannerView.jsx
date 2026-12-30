@@ -9,6 +9,7 @@ import { fmtDay } from '../lib/events';
 import useOfflineSync from '../hooks/useOfflineSync';
 import SyncStatus from '../components/SyncStatus';
 import { store } from '../lib/storage';
+import { requestUuid } from '../lib/uuid';
 
 const tallyKey = (uid, eid) => `dan_tally:${uid}:${eid}:${new Date().toLocaleDateString('en-CA')}`;
 
@@ -17,7 +18,7 @@ const ls = {
   get: (k) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } },
   set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } },
 };
-const newId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}`.padEnd(36, '0'));
+const newId = requestUuid;
 const timeOf = (iso) => (iso ? new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '');
 
 // Map an API response onto one of three visually/audibly distinct outcomes.

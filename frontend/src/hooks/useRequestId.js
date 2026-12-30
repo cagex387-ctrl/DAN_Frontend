@@ -1,4 +1,5 @@
 import { useCallback, useRef } from 'react';
+import { requestUuid } from '../lib/uuid';
 
 /**
  * A stable idempotency key for one *intent*.
@@ -24,8 +25,7 @@ export function useRequestId() {
 
   const current = useCallback(() => {
     if (!id.current) {
-      id.current = crypto.randomUUID ? crypto.randomUUID()
-        : `${Date.now()}-${Math.random().toString(16).slice(2)}`.padEnd(36, '0').slice(0, 36);
+      id.current = requestUuid();
     }
     return id.current;
   }, []);

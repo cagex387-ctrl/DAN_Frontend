@@ -144,7 +144,7 @@ export default function ClubView() {
   }, [toast, can.seat]);
 
   /** A card was scanned: open its sheet - a table card or a bar card, served and billed the same way. */
-  const lookup = useCardLookup(clubId, { canRegister: can.topUp });
+  const lookup = useCardLookup(clubId, { canRegister: can.topUp || can.seat });
   const onScan = useCallback(async (code) => {
     const card = await lookup(code);
     if (card) setOpenCardId(card.id);

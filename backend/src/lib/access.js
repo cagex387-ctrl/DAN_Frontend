@@ -88,7 +88,7 @@ export const canAuditClub = (u, clubId) => hasClubRole(u, clubId, 'admin', 'view
  * arrive - which is counter work, not an admin errand. A waiter still cannot seat: they assign items
  * to a card that is already there.
  */
-export const canSeatClub = (u, clubId) => hasClubRole(u, clubId, 'admin', 'till');
+export const canSeatClub = (u, clubId) => hasClubRole(u, clubId, 'admin', 'till', 'waiter');
 
 /**
  * The auction, end to end: build the queue, open and close a lot, retract a bid, read the figures

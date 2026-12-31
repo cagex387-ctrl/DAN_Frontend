@@ -117,7 +117,7 @@ export const canViewClub = (user, clubId) => hasClubRoleAt(user, clubId, ...FLOO
 /** Read the club's whole record - every table, every card, the night's report and the exports. */
 export const canAuditClub = (user, clubId) => hasClubRoleAt(user, clubId, 'admin', 'viewer');
 /** Put a guest's card on a table: counter work, because a table fills up as people arrive. */
-export const canSeatClub = (user, clubId) => hasClubRoleAt(user, clubId, 'admin', 'till');
+export const canSeatClub = (user, clubId) => hasClubRoleAt(user, clubId, 'admin', 'till', 'waiter');
 /** Run the auction: the queue, the clock, the bids, the hammer price. */
 export const canRunAuction = (user, clubId) => hasClubRoleAt(user, clubId, 'admin', 'auctioneer');
 

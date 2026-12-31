@@ -3,6 +3,7 @@ import Modal from '../Modal';
 import Icon from '../Icon';
 import { SkeletonBlock } from '../LoadState';
 import { useToast } from '../../contexts/toastContext';
+import { api } from '../../lib/api';
 import { useDialog } from '../../hooks/useDialog';
 import { club, tierName } from '../../lib/club';
 import UpgradeGold from './UpgradeGold';
@@ -82,7 +83,7 @@ export default function CardSheet({ clubId, cardId, can, currency, lowBalanceMin
 
       {!card ? <SkeletonBlock lines={5} /> : (
         <>
-          <Balances card={card} currency={currency} lowBalanceMinor={lowBalanceMinor} />
+          <Balances card={card} currency={currency} lowBalanceMinor={lowBalanceMinor} can={can} clubId={clubId} onChanged={refresh} />
           {/* Only the till takes the money for an upgrade, so only the till sees the button. */}
           {can.topUp && (
             <UpgradeGold clubId={clubId} card={card} settings={settings} currency={currency} compact
@@ -121,7 +122,9 @@ export default function CardSheet({ clubId, cardId, can, currency, lowBalanceMin
 // ── The four numbers ───────────────────────────────────────────────────────
 // "Spendable" is the one the floor acts on: it is the balance minus everything a waiter has already
 // promised. A guest can see money on the card and still not be able to order another round.
-function Balances({ card, currency, lowBalanceMinor }) {
+function Balances({ card, currency, lowBalanceMinor, can, clubId, onChanged }) {
+  const toast = useToast();
+  const dialog = useDialog();
   const tone = card.availableMinor < 0 ? 'bad' : lowBalanceMinor > 0 && card.availableMinor < lowBalanceMinor ? 'warn' : 'ok';
   return (
     <>
@@ -131,6 +134,29 @@ function Balances({ card, currency, lowBalanceMinor }) {
         {/* No table: a bar card, for the standing audience. */}
         {!card.tableId && card.status === 'active' && <span className="chip">Bar card</span>}
         {card.guestName && <span className="chip">{card.guestName}</span>}
+        {can.seat && (
+          <button
+            type="button"
+            className="chip"
+            style={{ cursor: 'pointer' }}
+            onClick={async () => {
+              const name = await dialog.prompt('Guest name for this card', { defaultValue: card.guestName || '' });
+              if (name === null) return;
+              try {
+                await api(`/api/clubs/${clubId}/cards/${card.id}`, {
+                  method: 'PATCH',
+                  body: { guestName: name.trim() },
+                });
+                toast.success('Guest name updated');
+                onChanged?.();
+              } catch (e) {
+                toast.error(e.message);
+              }
+            }}
+          >
+            {card.guestName ? 'Edit guest' : '+ Add guest name'}
+          </button>
+        )}
         {/* Taken at the counter with the card in hand. Shown here because the question it answers -
             "whose card is this?" - is asked of this screen more than any other. */}
         {card.guestPhone && <span className="chip">{card.guestPhone}</span>}

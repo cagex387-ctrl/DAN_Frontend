@@ -135,7 +135,8 @@ export default function ClubView() {
    */
   const openTable = useCallback((tb) => {
     if (!tb.cardCount) {
-      toast.error(`Table ${tb.label} has nobody on it yet${can.seat ? ' — seat a card from Set up' : ''}`);
+      if (can.seat) { setOpenTableId(tb.id); return; }
+      toast.error(`Table ${tb.label} has nobody on it yet`);
       return;
     }
     if (tb.cardCount === 1) setOpenCardId(tb.cards[0].id);

@@ -11,8 +11,6 @@ import CardSheet from '../components/club/CardSheet';
 import TableSheet from '../components/club/TableSheet';
 import TopUpTill from '../components/club/TopUpTill';
 import ScanCardButton from '../components/club/ScanCardButton';
-import GuestsPanel from '../components/club/GuestsPanel';
-import Modal from '../components/Modal';
 import { club, tableState, STATE_LABELS, seatSizes, loungesOf } from '../lib/club';
 import { fmtMoney } from '../lib/money';
 import { fmtDate } from '../lib/night';
@@ -39,7 +37,6 @@ export default function ClubView() {
   const [error, setError] = useState('');
   const [openCardId, setOpenCardId] = useState(null);
   const [openTableId, setOpenTableId] = useState(null);
-  const [guestsOpen, setGuestsOpen] = useState(false);
   const [seatFilter, setSeatFilter] = useState(0);
   const [query, setQuery] = useState('');
   const [onlyRunning, setOnlyRunning] = useState(false);
@@ -210,9 +207,6 @@ export default function ClubView() {
           )}
           <ClubPicker clubs={clubList} value={clubId} onChange={setClubId} style={{ maxWidth: 240 }} />
           <ScanCardButton onCode={onScan} label="Scan card" />
-          <button type="button" className="btn btn-secondary" onClick={() => setGuestsOpen(true)}>
-            <Icon name="users" size={16} />Guests
-          </button>
           {(thisClub?.canAdmin || thisClub?.canAudit) && (
             <Link className="btn btn-secondary" to={`/club/manage?club=${clubId}`}>
               <Icon name="shield" size={16} />{thisClub?.canAdmin ? 'Set up' : 'Records'}
@@ -328,9 +322,6 @@ export default function ClubView() {
           onChanged={() => load()}
         />
       )}
-      <Modal open={guestsOpen} onClose={() => setGuestsOpen(false)} title="Guests">
-        <GuestsPanel clubId={clubId} currency={currency} canWrite={can.seat} />
-      </Modal>
     </div>
   );
 }
